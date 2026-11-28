@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>AM / FM Modulation Lab — SP22</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>AM / FM Modulation Lab</h1>
+      <p class="sub">SP22 · Signal Processing Project (EE4999) · modulate, add noise, demodulate, measure</p>
+    </div>
+    <div class="chain" aria-label="Signal chain">
+      <span>Message m(t)</span><i>→</i><span id="chainMod">Modulator</span><i>→</i><span>Channel + noise</span><i>→</i><span>Receiver filter</span><i>→</i><span id="chainDet">Detector</span><i>→</i><span>Output</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="controls" id="controls">
+      <section>
+        <h2>Modulation</h2>
+        <div class="seg" id="scheme" role="radiogroup">
+          <button data-v="am">AM</button>
+          <button data-v="dsbsc">DSB-SC</button>
+          <button data-v="usb">SSB-U</button>
+          <button data-v="lsb">SSB-L</button>
+          <button data-v="vsb">VSB</button>
+          <button data-v="fm">FM</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Message</h2>
+        <div class="seg" id="msg" role="radiogroup">
+          <button data-v="tone">Single tone</button>
+          <button data-v="two">Two tones</button>
+          <button data-v="tri">Triangle</button>
+        </div>
+        <label class="row"><span>Message freq f<sub>m</sub></span><output id="fmOut"></output>
+          <input type="range" id="fm" min="200" max="3000" step="25" /></label>
+        <label class="row"><span>Message bandwidth W</span><output id="WOut"></output>
+          <input type="range" id="W" min="500" max="8000" step="25" /></label>
+        <label class="row"><span>Carrier freq f<sub>c</sub></span><output id="fcOut"></output>
+          <input type="range" id="fc" min="5000" max="60000" step="500" /></label>
+      </section>
+
+      <section>
+        <h2 id="idxTitle">Modulation index</h2>
+        <label class="row" id="muRow"><span>AM index μ</span><output id="muOut"></output>
+          <input type="range" id="mu" min="0" max="1.5" step="0.01" /></label>
+        <label class="row" id="betaRow"><span>FM index β = Δf / f<sub>m</sub></span><output id="betaOut"></output>
+          <input type="range" id="beta" min="0.1" max="10" step="0.05" /></label>
+        <p class="note" id="idxNote"></p>
+      </section>
+
+      <section>
+        <h2>Channel</h2>
+        <label class="switch"><input type="checkbox" id="noise" /> <span>Add white Gaussian noise</span></label>
+        <label class="row"><span>Channel SNR γ = S<sub>i</sub>/(N<sub>0</sub>W)</span><output id="snrOut"></output>
+          <input type="range" id="snr" min="0" max="50" step="1" /></label>
+        <button class="ghost" id="reseed">New noise sample</button>
+      </section>
+
+      <section class="readouts">
+        <h2>Measurements</h2>
+        <dl id="readouts"></dl>
+        <div id="warnings"></div>
+      </section>
+
+      <section>
+        <h2>Theory</h2>
+        <div class="theory" id="theory"></div>
+      </section>
+    </aside>
+
+    <section class="plots">
+      <article class="card">
+        <header><h3>1 · Message m(t)</h3><span class="legend"><b class="c-msg"></b>message</span></header>
+        <canvas id="cMsg"></canvas>
+      </article>
+      <article class="card">
+        <header><h3>2 · Modulated signal s(t)</h3>
+          <span class="legend"><b class="c-mod"></b>transmitted <b class="c-rx"></b>received (with noise) <b class="c-env dash"></b>envelope</span></header>
+        <canvas id="cMod"></canvas>
+      </article>
+      <article class="card wide">
+        <header><h3>3 · Spectrum |S(f)|</h3>
+          <span class="legend"><b class="c-mod"></b>transmitted <b class="c-rx"></b>received <b class="c-band"></b>receiver filter
+            <span class="seg mini" id="scale"><button data-v="db">dB</button><button data-v="lin">Linear</button></span></span></header>
+        <canvas id="cSpec"></canvas>
+        <table class="lines" id="lines"></table>
+      </article>
+      <article class="card">
+        <header><h3>4 · Demodulated output</h3><span class="legend"><b class="c-msg"></b>original <b class="c-out"></b>recovered</span></header>
+        <canvas id="cOut"></canvas>
+      </article>
+      <article class="card">
+        <header><h3>5 · Output SNR vs channel SNR</h3><span class="legend"><b class="c-theory"></b>theory <b class="c-out dot"></b>measured <b class="c-now dot"></b>current</span></header>
+        <canvas id="cSnr"></canvas>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">Sample rate 409.6 kHz · 16 384 samples (40 ms) per run · frequencies snap to a 25 Hz grid · all processing runs in your browser.</footer>
+
+  <script src="dsp.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
