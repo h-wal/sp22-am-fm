@@ -1,6 +1,6 @@
 # SP22 mid-term video demo — script (about 4 minutes)
 
-**How to record (Mac):** open `index.html` in Chrome. Make the window full screen.
+**How to record (Mac):** open the app in Chrome — https://h-wal.github.io/sp22-am-fm/ (or the local `index.html`). Make the window full screen.
 Press **Cmd + Shift + 5**, choose "Record Entire Screen", and turn on the microphone in "Options".
 Press the stop button in the menu bar when you finish. The video is saved to the Desktop.
 
@@ -67,4 +67,4 @@ Settings: `#scheme=fm&msg=tone&fm=1000&fc=20000&W=4000&beta=5&noise=1&snr=30`
 > "So far: all six schemes, live waveform, spectrum and SNR, all checked against theory. Next, I'll add audio playback
 > with real speech, carrier sync errors, pre-emphasis and a PLL for FM, and make it installable on phones. Thank you."
 
-*(Optional, 10 s): show the app open on your phone to prove it runs on Android/iOS.*
+*(Optional, 10 s): open https://h-wal.github.io/sp22-am-fm/ on your phone and show it running, to prove it works on Android/iOS.*

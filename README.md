@@ -4,6 +4,8 @@ A web app that simulates AM variants (AM, DSB-SC, SSB upper/lower, VSB) and FM.
 You can change the modulation index and see the waveform, spectrum, demodulated output and SNR.
 
 ## Run it
+**Live:** https://h-wal.github.io/sp22-am-fm/
+
 Open `index.html` in any browser (double-click it). No install and no internet needed.
 On a phone, host the folder anywhere (for example GitHub Pages) and open the link.
 
