@@ -1,0 +1,213 @@
+<title>AM/FM Signal Lab</title>
+<meta name="claude:search" content="An interactive lab for analog modulation: AM, DSB-SC, SSB, VSB, FM and PM. Move the modulation index, add channel noise and carrier errors, and see the waveform, spectrum, recovered message and output SNR against textbook theory. You can also listen to the message and the recovered output.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of three bands — controls, key numbers, one large tabbed plot — with a short explainer beside it on wide screens. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #15202b;
+  --muted: #5b6876;
+  --line: #dce3ea;
+  --accent: #0a7c76;
+  --accent-ink: #ffffff;
+  --msg: #2b63d9;
+  --mod: #c9750a;
+  --out: #0a7c76;
+  --theory: #a33fb5;
+  --noise: #9aa6b2;
+  --band: rgba(43, 99, 217, 0.08);
+  --warn-bg: #fff4dc;
+  --warn: #8a5a00;
+  --font-ui: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419; --surface: #161d25; --ink: #e5ebf1; --muted: #93a1af; --line: #29343f;
+    --accent: #38bdb4; --accent-ink: #062523; --msg: #6ea2ff; --mod: #f0ad43; --out: #38bdb4;
+    --theory: #d98ae6; --noise: #5d6976; --band: rgba(110, 162, 255, 0.10); --warn-bg: #3a2c0c; --warn: #f2c46b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d25; --ink: #e5ebf1; --muted: #93a1af; --line: #29343f;
+  --accent: #38bdb4; --accent-ink: #062523; --msg: #6ea2ff; --mod: #f0ad43; --out: #38bdb4;
+  --theory: #d98ae6; --noise: #5d6976; --band: rgba(110, 162, 255, 0.10); --warn-bg: #3a2c0c; --warn: #f2c46b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 14px; }
+header h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.2px; text-wrap: balance; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+
+/* controls */
+.controls { display: grid; grid-template-columns: auto 1fr 1fr; gap: 14px 24px; align-items: end; }
+.label { display: block; font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink); padding: 7px 14px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.seg button:focus-visible, .tabs button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.slider .val { font-family: var(--font-num); font-size: 14px; font-weight: 500; }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.slider.off { opacity: 0.45; }
+.hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; min-height: 1.5em; }
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; text-transform: none; letter-spacing: 0; }
+.check input { accent-color: var(--accent); }
+details.more { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
+details.more summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.more-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; margin-top: 12px; }
+select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); width: 100%; }
+.warn { grid-column: 1 / -1; background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+
+/* key numbers */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; }
+.stat { padding: 12px 16px; border-right: 1px solid var(--line); min-width: 0; }
+.stat:last-child { border-right: 0; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-family: var(--font-num); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 12px; color: var(--muted); }
+.stat.hl .v { color: var(--out); }
+
+/* main */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px -4px 10px; padding: 0 4px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 14px; background: none; border: 0; padding: 8px 12px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.plot-wrap { position: relative; }
+canvas { display: block; width: 100%; height: 360px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; height: 2px; }
+.legend i.dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend i.box { height: 10px; border: 1px solid var(--msg); }
+.caption { font-size: 14px; margin: 8px 0 0; max-width: 70ch; }
+.extra { margin-top: 10px; }
+.extra .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+td.ok { color: var(--out); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.more-grid .off { opacity: 0.45; }
+.mini { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.mini button { font: inherit; font-size: 12px; background: transparent; color: var(--ink); border: 0; padding: 3px 10px; cursor: pointer; }
+.mini button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+aside h2 { font-size: 16px; margin: 0 0 6px; }
+aside p { margin: 0 0 10px; font-size: 14px; }
+aside .eq { font-family: var(--font-num); font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; white-space: pre-wrap; overflow-x: auto; }
+footer { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .controls { grid-template-columns: 1fr; }
+  .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  canvas { height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>AM/FM Signal Lab</h1>
+    <p>Pick a modulation type, move the index slider, add noise. See the signal, its spectrum, and how well the message comes back.</p>
+  </header>
+
+  <section class="panel controls" aria-label="Controls">
+    <div>
+      <span class="label">Modulation</span>
+      <div class="seg" id="scheme" role="group" aria-label="Modulation type">
+        <button data-v="am">AM</button><button data-v="dsbsc">DSB-SC</button><button data-v="ssb">SSB</button><button data-v="vsb">VSB</button><button data-v="fm">FM</button><button data-v="pm">PM</button>
+      </div>
+    </div>
+    <div class="slider" id="indexBox">
+      <div class="top"><label class="label" for="index" id="indexLabel">Modulation index</label><span class="val" id="indexVal"></span></div>
+      <input type="range" id="index" />
+      <p class="hint" id="indexHint"></p>
+    </div>
+    <div class="slider" id="snrBox">
+      <div class="top">
+        <label class="label" for="snr">Channel SNR</label>
+        <span class="val" id="snrVal"></span>
+      </div>
+      <input type="range" id="snr" min="0" max="50" step="1" />
+      <p class="hint"><label class="check"><input type="checkbox" id="noise" /> Add noise</label></p>
+    </div>
+    <div class="warn" id="warn" hidden></div>
+    <details class="more">
+      <summary>More settings</summary>
+      <div class="more-grid">
+        <div><label class="label" for="msg">Message</label>
+          <select id="msg"><option value="tone">Single tone</option><option value="two">Two tones</option><option value="tri">Triangle wave</option></select></div>
+        <div class="slider"><div class="top"><label class="label" for="fm">Message freq</label><span class="val" id="fmVal"></span></div>
+          <input type="range" id="fm" min="200" max="3000" step="25" /></div>
+        <div class="slider"><div class="top"><label class="label" for="fc">Carrier freq</label><span class="val" id="fcVal"></span></div>
+          <input type="range" id="fc" min="5000" max="60000" step="500" /></div>
+        <div class="slider"><div class="top"><label class="label" for="W">Bandwidth W</label><span class="val" id="WVal"></span></div>
+          <input type="range" id="W" min="500" max="8000" step="25" /></div>
+        <div><label class="label" for="side">SSB sideband</label>
+          <select id="side"><option value="usb">Upper</option><option value="lsb">Lower</option></select></div>
+        <div class="slider" id="phBox"><div class="top"><label class="label" for="phaseErr">Receiver carrier phase error</label><span class="val" id="phaseErrVal"></span></div>
+          <input type="range" id="phaseErr" min="0" max="90" step="5" /></div>
+        <div class="slider" id="feBox"><div class="top"><label class="label" for="freqErr">Receiver carrier frequency error</label><span class="val" id="freqErrVal"></span></div>
+          <input type="range" id="freqErr" min="0" max="100" step="25" /></div>
+        <div id="peBox"><span class="label">FM pre-emphasis</span>
+          <label class="check"><input type="checkbox" id="preemph" /> 75 µs pre-/de-emphasis</label></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel stats" id="stats" aria-label="Key numbers"></section>
+
+  <div class="main">
+    <section class="panel" aria-label="Plot">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-v="wave">Waveform</button>
+        <button role="tab" data-v="spec">Spectrum</button>
+        <button role="tab" data-v="out">Recovered</button>
+        <button role="tab" data-v="snr">Noise test</button>
+      </div>
+      <div class="plot-wrap"><canvas id="plot" aria-label="Signal plot"></canvas></div>
+      <div class="legend" id="legend"></div>
+      <p class="caption" id="caption"></p>
+      <div class="actions" id="actions">
+        <span class="label" style="margin:0">Listen</span>
+        <button class="btn" id="playMsg">Original message</button>
+        <button class="btn" id="playOut">Recovered output</button>
+        <button class="btn" id="stopAudio">Stop</button>
+        <span class="hint" id="audioNote" style="margin:0"></span>
+      </div>
+      <div class="extra" id="extra"></div>
+    </section>
+    <aside class="panel" id="explain" aria-label="How it works"></aside>
+  </div>
+
+  <footer>Simulated at 409.6 kHz, 16 384 samples per run. Frequencies snap to a 25 Hz grid so every tone fits the FFT exactly. Runs entirely in your browser.</footer>
+</div>
+
+<script>
+/*DSP*/
+</script>
+<script>
+/*UI*/
+</script>

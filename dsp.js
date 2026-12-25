@@ -126,6 +126,34 @@
     return re;
   }
 
+  /**
+   * General (complex) filter: multiply bin k by H(f), where f is the signed
+   * frequency of the bin and H returns [re, im]. If H(-f) = conj(H(f)) the
+   * output is real. Used for pre-emphasis, de-emphasis and differentiation.
+   */
+  function filterComplex(x, H) {
+    const { re, im } = spectrumOf(x);
+    for (let k = 0; k < N; k++) {
+      const [hr, hi] = H(binFreq(k));
+      const a = re[k], b = im[k];
+      re[k] = a * hr - b * hi; im[k] = a * hi + b * hr;
+    }
+    fft(re, im, true);
+    return re;
+  }
+
+  /** Time derivative dx/dt of a periodic signal: multiply by j·2πf. */
+  const derivative = (x) => filterComplex(x, (f) => [0, TWO_PI * f]);
+
+  /* FM pre-emphasis / de-emphasis, 75 µs time constant (broadcast FM standard). */
+  const TAU_PE = 75e-6;
+  const F1_PE = 1 / (TWO_PI * TAU_PE); // corner frequency ≈ 2122 Hz
+  const preEmphasis = (x) => filterComplex(x, (f) => [1, f / F1_PE]);           // H = 1 + j f/f1
+  const deEmphasis = (x) => filterComplex(x, (f) => {                            // H = 1 / (1 + j f/f1)
+    const r = f / F1_PE, d = 1 + r * r;
+    return [1 / d, -r / d];
+  });
+
   /** One-sided amplitude spectrum: a cosine of amplitude A shows as A. */
   function amplitudeSpectrum(x) {
     const { re, im } = spectrumOf(x);
@@ -221,7 +249,10 @@
     lsb: 'SSB (lower)',
     vsb: 'VSB',
     fm: 'FM',
+    pm: 'PM',
   };
+  const isAngle = (s) => s === 'fm' || s === 'pm';
+  const isCoherent = (s) => s === 'dsbsc' || s === 'usb' || s === 'lsb' || s === 'vsb';
 
   /** Width of the VSB vestige (part of the lower sideband that is kept). */
   const vestige = (W) => 0.3 * W;
@@ -241,7 +272,7 @@
       case 'usb': return [fc, fc + W];
       case 'lsb': return [fc - W, fc];
       case 'vsb': return [fc - vestige(W), fc + W];
-      case 'fm': return [fc - (deltaF + W), fc + (deltaF + W)]; // Carson's rule
+      case 'fm': case 'pm': return [fc - (deltaF + W), fc + (deltaF + W)]; // Carson's rule
       default: return [fc - W, fc + W];
     }
   }
@@ -252,8 +283,13 @@
     const s = new Float64Array(N);
     const wc = TWO_PI * fc;
     if (scheme === 'fm') {
-      const phase = integrate(m); // ∫ m dt
+      const phase = integrate(msg.mTx); // ∫ m dt (m is pre-emphasised if that is on)
       for (let n = 0; n < N; n++) s[n] = Math.cos(wc * n / FS + TWO_PI * deltaF * phase[n]);
+      return s;
+    }
+    if (scheme === 'pm') {
+      const kp = p.beta; // phase deviation in radians
+      for (let n = 0; n < N; n++) s[n] = Math.cos(wc * n / FS + kp * m[n]);
       return s;
     }
     if (scheme === 'usb' || scheme === 'lsb') {
@@ -280,37 +316,78 @@
     if (scheme === 'am') {
       // Envelope detector: half-wave rectifier followed by a low-pass filter.
       v = lowpass(y.map((x) => (x > 0 ? x : 0)), W);
-    } else if (scheme === 'fm') {
-      // Instantaneous frequency from the phase of the analytic signal.
-      const z = analytic(y);
-      const br = new Float64Array(N), bi = new Float64Array(N);
-      for (let n = 0; n < N; n++) { // shift down to baseband
-        const c = Math.cos(wc * n / FS), s = Math.sin(wc * n / FS);
-        br[n] = z.re[n] * c + z.im[n] * s;
-        bi[n] = z.im[n] * c - z.re[n] * s;
+    } else if (isAngle(scheme)) {
+      // Instantaneous frequency (Hz) from the phase of the analytic signal.
+      const fi = discriminator(y, wc);
+      if (scheme === 'fm') {
+        v = lowpass(fi, W).map((x) => x / deltaF);
+        if (p.preemph) v = deEmphasis(v);
+      } else {
+        // PM: the phase is the running integral of the frequency, times 2π.
+        v = integrate(lowpass(fi, W)).map((x) => (TWO_PI * x) / p.beta);
       }
-      const fi = new Float64Array(N);
-      for (let n = 0; n < N; n++) {
-        const a = (n + 1) % N, b = (n - 1 + N) % N; // central difference
-        const re = br[a] * br[b] + bi[a] * bi[b];
-        const im = bi[a] * br[b] - br[a] * bi[b];
-        fi[n] = (Math.atan2(im, re) * FS) / (2 * TWO_PI);
-      }
-      v = lowpass(fi, W).map((x) => x / deltaF);
     } else {
-      // Coherent (synchronous) detector: multiply by the carrier, then low-pass.
-      v = lowpass(y.map((x, n) => 2 * x * Math.cos(wc * n / FS)), W);
+      // Coherent (synchronous) detector: multiply by a local carrier, then low-pass.
+      // The local carrier may be off by a phase error φ and a frequency error Δf.
+      const phi = (p.phaseErr || 0) * Math.PI / 180;
+      const wl = wc + TWO_PI * (p.freqErr || 0);
+      v = lowpass(y.map((x, n) => 2 * x * Math.cos(wl * n / FS + phi)), W);
     }
     return removeMean(v);
   }
 
+  /** FM discriminator: analytic signal, shift to baseband, phase difference. */
+  function discriminator(y, wc) {
+    const z = analytic(y);
+    const br = new Float64Array(N), bi = new Float64Array(N);
+    for (let n = 0; n < N; n++) { // shift down to baseband
+      const c = Math.cos(wc * n / FS), s = Math.sin(wc * n / FS);
+      br[n] = z.re[n] * c + z.im[n] * s;
+      bi[n] = z.im[n] * c - z.re[n] * s;
+    }
+    const fi = new Float64Array(N);
+    for (let n = 0; n < N; n++) {
+      const a = (n + 1) % N, b = (n - 1 + N) % N; // central difference
+      const re = br[a] * br[b] + bi[a] * bi[b];
+      const im = bi[a] * br[b] - br[a] * bi[b];
+      fi[n] = (Math.atan2(im, re) * FS) / (2 * TWO_PI);
+    }
+    return fi;
+  }
+
   /** Theoretical output SNR (linear) for channel SNR gamma = Si / (N0 W). */
-  function theorySNR(p, Pm, deltaF, gamma) {
+  function theorySNR(p, msg, deltaF, gamma) {
+    const Pm = msg.Pm;
+    const phi = (p.phaseErr || 0) * Math.PI / 180;
     switch (p.scheme) {
       case 'am': return (gamma * p.mu * p.mu * Pm) / (1 + p.mu * p.mu * Pm);
-      case 'fm': return 3 * Math.pow(deltaF / p.W, 2) * Pm * gamma;
-      default: return gamma; // DSB-SC, SSB; VSB is close to this
+      case 'fm': {
+        const base = 3 * Math.pow(deltaF / p.W, 2) * Pm * gamma;
+        return p.preemph ? base * preEmphasisGain(p, msg) : base;
+      }
+      case 'pm': return p.beta * p.beta * Pm * gamma; // k_p² · P_m · γ
+      default: {
+        // Coherent detectors. A frequency error makes the output beat, so there is no single SNR.
+        if (p.freqErr) return null;
+        if (p.scheme === 'dsbsc') return gamma * Math.cos(phi) ** 2;       // output shrinks by cos φ
+        if (p.scheme === 'vsb') return phi ? null : gamma;                 // VSB ≈ γ when in sync
+        // SSB: m cos φ plus m̂ sin φ; m̂ is orthogonal to m, so it acts as distortion.
+        const c2 = Math.cos(phi) ** 2, s2 = Math.sin(phi) ** 2;
+        return c2 / (s2 + 1 / gamma);
+      }
     }
+  }
+
+  /**
+   * SNR improvement from pre-emphasis + de-emphasis, with the peak frequency
+   * deviation kept the same. a = how much the message is scaled down to keep
+   * the peak, R = how much of the discriminator noise (PSD ∝ f²) survives
+   * the de-emphasis filter. Improvement = a² / R.
+   */
+  function preEmphasisGain(p, msg) {
+    const x = p.W / F1_PE;
+    const R = (3 / (x * x * x)) * (x - Math.atan(x));
+    return (msg.peScale * msg.peScale) / R;
   }
 
   /**
@@ -343,7 +420,30 @@
     return { r, out, ...measure(out, msg.m) };
   }
 
-  function deviation(p) { return p.beta * p.fm; } // Δf = β · fm
+  /**
+   * Peak frequency deviation Δf. FM: Δf = β·f_m (the message peak is 1).
+   * PM: the frequency swing is k_p·m'(t)/2π, so Δf = k_p·max|m'(t)|/2π.
+   */
+  function deviation(p, msg) {
+    if (p.scheme === 'pm') return (p.beta * msg.maxSlope) / TWO_PI;
+    return p.beta * p.fm;
+  }
+
+  /** Message plus what the transmitter needs: pre-emphasised copy and peak slope. */
+  function prepareMessage(p) {
+    const msg = makeMessage(p.msg, p.fm, p.W);
+    msg.mTx = msg.m; msg.peScale = 1;
+    if (p.scheme === 'fm' && p.preemph) {
+      const pe = preEmphasis(msg.m);
+      let peak = 0; for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(pe[i]));
+      msg.peScale = 1 / peak;               // keep the same peak deviation
+      msg.mTx = pe.map((v) => v / peak);
+    }
+    let slope = 0; const d = derivative(msg.m);
+    for (let i = 0; i < N; i++) slope = Math.max(slope, Math.abs(d[i]));
+    msg.maxSlope = slope;
+    return msg;
+  }
 
   /** Bandwidth holding 99% of the power (0.5% cut off on each side). */
   function occupiedBandwidth(A) {
@@ -372,7 +472,7 @@
       L.push({ f: fc - fm, a: 1, label: 'fc − fm' }, { f: fc + fm, a: 0, label: 'fc + fm' });
     } else if (scheme === 'vsb') {
       L.push({ f: fc - fm, a: 0.5 * vsbH(fc - fm, fc, p.W), label: 'fc − fm' }, { f: fc + fm, a: 0.5 * vsbH(fc + fm, fc, p.W), label: 'fc + fm' });
-    } else if (scheme === 'fm') {
+    } else if (isAngle(scheme)) {
       const nMax = Math.ceil(p.beta + 3);
       for (let n = -nMax; n <= nMax; n++) {
         L.push({ f: fc + n * fm, a: Math.abs(besselJ(n, p.beta)), label: n === 0 ? 'fc (J0)' : `fc ${n > 0 ? '+' : '−'} ${Math.abs(n)}fm (J${Math.abs(n)})` });
@@ -383,16 +483,31 @@
 
   /** Normalises user parameters: snaps frequencies to the 25 Hz grid. */
   function normalise(p0) {
-    const p = Object.assign({ scheme: 'am', msg: 'tone', fm: 1000, fc: 20000, W: 4000, mu: 0.5, beta: 2, noise: true, snr: 20, seed: 1 }, p0);
+    const p = Object.assign({ scheme: 'am', msg: 'tone', fm: 1000, fc: 20000, W: 4000, mu: 0.5, beta: 2, noise: true, snr: 20, seed: 1,
+      phaseErr: 0, freqErr: 0, preemph: false }, p0);
     p.fm = snap(p.fm); p.fc = snap(p.fc); p.W = snap(Math.max(p.W, p.fm));
+    p.freqErr = Math.round((p.freqErr || 0) / DF) * DF; // keep the local carrier on the 25 Hz grid
+    if (!isCoherent(p.scheme)) { p.phaseErr = 0; p.freqErr = 0; }
+    if (p.scheme !== 'fm') p.preemph = false;
     return p;
+  }
+
+  /**
+   * Scale used to plot the receiver output next to the message. Normally the
+   * best-fit gain g. When the output does not look like the message at all
+   * (for example with a carrier frequency error) g is close to 0, so use the
+   * RMS ratio instead, or the plot would blow up.
+   */
+  function displayScale(r, msg) {
+    if (r.snr > 0.5 && Math.abs(r.g) > 1e-6) return r.g;
+    return Math.sqrt(power(r.out) / msg.Pm) || 1;
   }
 
   /** Runs the whole chain once for the given settings. */
   function simulate(p0) {
     const p = normalise(p0);
-    const msg = makeMessage(p.msg, p.fm, p.W);
-    const deltaF = deviation(p);
+    const msg = prepareMessage(p);
+    const deltaF = deviation(p, msg);
     const s = modulate(p, msg, deltaF);
     const Si = power(s);
     const rx = channelAndReceiver(p, msg, s, Si, deltaF, p.noise ? p.snr : null, p.seed);
@@ -403,6 +518,7 @@
     const warnings = [];
     if (p.scheme === 'am' && p.mu > 1) warnings.push('Over-modulation (μ > 1): the envelope crosses zero, so the envelope detector distorts the message.');
     if (lo < 0) warnings.push('The signal band goes below 0 Hz. Raise the carrier frequency or lower β / W.');
+    if (p.freqErr) warnings.push(`The receiver's carrier is ${p.freqErr} Hz off, so the output ${p.scheme === 'dsbsc' || p.scheme === 'vsb' ? 'fades in and out (beats)' : 'is shifted in frequency'}.`);
     if (p.fc < 2 * p.W) warnings.push('Carrier is less than 2W, so the detector cannot cleanly separate message and carrier. Raise fc.');
 
     const lines = p.msg === 'tone'
@@ -413,12 +529,12 @@
     return {
       p, msg, deltaF, s, Si,
       received: rx.r,
-      output: rx.out.map((v) => v / (rx.g || 1)),
-      outputClean: clean.out.map((v) => v / (clean.g || 1)),
+      output: rx.out.map((v) => v / displayScale(rx, msg)),
+      outputClean: clean.out.map((v) => v / displayScale(clean, msg)),
       spectrum: A,
       spectrumRx: p.noise ? amplitudeSpectrum(rx.r) : null,
       snrOutDb: p.noise ? db(rx.snr) : null,
-      snrTheoryDb: db(theorySNR(p, msg.Pm, deltaF, gamma)),
+      snrTheoryDb: (() => { const t = theorySNR(p, msg, deltaF, gamma); return t == null ? null : db(t); })(),
       distortionDb: db(clean.snr), // output quality with no noise at all
       bandTheory: hi - Math.max(lo, 0),
       bandOccupied: occupiedBandwidth(A),
@@ -428,22 +544,30 @@
     };
   }
 
-  /** Output SNR against channel SNR, measured and theoretical. */
-  function sweep(p0, from = 0, to = 50, step = 2.5) {
+  /**
+   * Output SNR against channel SNR, measured and theoretical. Each measured
+   * point averages `runs` independent noise samples (in linear units).
+   */
+  function sweep(p0, from = 0, to = 50, step = 2.5, runs = 1) {
     const p = normalise(p0);
-    const msg = makeMessage(p.msg, p.fm, p.W);
-    const deltaF = deviation(p);
+    const msg = prepareMessage(p);
+    const deltaF = deviation(p, msg);
     const s = modulate(p, msg, deltaF);
     const Si = power(s);
     const pts = [];
     for (let g = from; g <= to + 1e-9; g += step) {
-      const r = channelAndReceiver(p, msg, s, Si, deltaF, g, 1000 + Math.round(g * 10) + p.seed * 7919);
-      pts.push({ in: g, out: db(r.snr), theory: db(theorySNR(p, msg.Pm, deltaF, Math.pow(10, g / 10))) });
+      let sum = 0;
+      for (let k = 0; k < runs; k++) {
+        const r = channelAndReceiver(p, msg, s, Si, deltaF, g, 1000 + Math.round(g * 10) + (p.seed + k * 104729) * 7919);
+        sum += r.snr;
+      }
+      const t = theorySNR(p, msg, deltaF, Math.pow(10, g / 10));
+      pts.push({ in: g, out: db(sum / runs), theory: t == null ? null : db(t) });
     }
     return pts;
   }
 
-  const DSP = { FS, N, DF, SCHEMES, snap, fft, besselJ, makeMessage, simulate, sweep, vestige, normalise };
+  const DSP = { FS, N, DF, SCHEMES, F1_PE, snap, fft, besselJ, makeMessage, simulate, sweep, vestige, normalise, isAngle, isCoherent };
   if (typeof module !== 'undefined' && module.exports) module.exports = DSP;
   else root.DSP = DSP;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -44,8 +44,7 @@
   <tr><td>Roll number</td><td>23f3000123</td></tr>
   <tr><td>Topic chosen</td><td>Simulate AM variants and FM; vary the modulation index and observe spectrum, waveform and SNR</td></tr>
   <tr><td>Platform</td><td>Web app (HTML + JavaScript, no libraries). Runs in any desktop or phone browser (Android / iOS)</td></tr>
-  <tr><td>Live app</td><td><a href="https://h-wal.github.io/sp22-am-fm/">https://h-wal.github.io/sp22-am-fm/</a></td></tr>
-  <tr><td>Source code</td><td><a href="https://github.com/h-wal/sp22-am-fm">https://github.com/h-wal/sp22-am-fm</a></td></tr>
+  <tr><td>Live app</td><td><a href="https://claude.ai/artifact/QuphbgucftZzvkJkM8nitZ">https://claude.ai/artifact/QuphbgucftZzvkJkM8nitZ</a></td></tr>
 </table>
 
 <h2>1. Problem statement</h2>
@@ -101,24 +100,26 @@ FM:          SNR<sub>out</sub> = 3D²P<sub>m</sub>γ,   D = Δf/W     (above thr
 FM spectrum: lines of height |J<sub>n</sub>(β)| at f<sub>c</sub> ± n·f<sub>m</sub>;   Carson's rule B<sub>T</sub> ≈ 2(β + 1)f<sub>m</sub></span>
 
 <h2>4. Work done so far</h2>
-<p>The full chain is working for all six schemes. The app is a single web page (<code>index.html</code>, <code>app.js</code>,
-<code>dsp.js</code>, about 1,000 lines in total) and recomputes everything within ~10 ms when a slider moves. Implemented:</p>
+<p>The full chain is working for all six schemes. The app is a single web page (the signal engine <code>dsp.js</code> plus the
+interface, about 958 lines in total) and recomputes everything within ~10 ms when a slider moves. Implemented:</p>
 <ul>
-  <li>Six schemes: AM, DSB-SC, SSB-U, SSB-L, VSB, FM. Three messages: single tone, two tones, triangle wave.</li>
-  <li>Sliders for f<sub>m</sub>, message bandwidth W, f<sub>c</sub>, μ, β and channel SNR; noise on/off; new noise sample.</li>
-  <li>Five live plots: message, modulated signal (with the AM envelope), spectrum (dB or linear, with the receiver filter
-    band shaded), demodulated vs original, and output SNR vs channel SNR (theory curve + measured points).</li>
-  <li>Spectral-line table comparing each measured line with theory (AM sidebands μ/2, FM Bessel lines J<sub>n</sub>(β)).</li>
-  <li>Readouts: measured and theoretical SNR, 99% power bandwidth, Carson bandwidth, AM efficiency η, warnings for
-    over-modulation and for bad frequency choices.</li>
-  <li>Responsive layout that works on a phone screen. Settings are kept in the page address, so any view can be shared.</li>
+  <li>Six schemes: AM, DSB-SC, SSB (upper or lower), VSB, FM. Three messages: single tone, two tones, triangle wave.</li>
+  <li>A simple control bar: modulation type, one index slider (μ for AM, β for FM) and a channel-SNR slider with noise on/off.
+    Message, carrier and bandwidth settings sit under "More settings".</li>
+  <li>Four key numbers always on screen: measured output SNR, theoretical output SNR, 99% power bandwidth, and AM
+    efficiency η or FM Carson bandwidth.</li>
+  <li>One large plot with four tabs: <b>Waveform</b> (with the AM envelope), <b>Spectrum</b> (dB or linear, receiver filter
+    shaded, plus a line-by-line check against theory), <b>Recovered</b> (output vs original) and <b>Noise test</b>
+    (output SNR vs channel SNR, theory curve and measured points).</li>
+  <li>A short plain-language explanation and the key formulas for the selected scheme. Light and dark themes; works on
+    a phone screen.</li>
 </ul>
 
 <figure>
-  <img src="../shots/fig1-am.png" style="width:70%; display:block; margin:0 auto; border:1px solid #999" />
+  <img src="../v2/shots/r1-am.png" style="width:82%; display:block; margin:0 auto; border:1px solid #999" />
   <div class="cap"><b>Figure 1.</b> The app running conventional AM, μ = 0.5, f<sub>m</sub> = 1 kHz, f<sub>c</sub> = 20 kHz,
-  channel SNR 25 dB. Left: controls, measurements and theory. Right: message, modulated wave with envelope, spectrum
-  (carrier at 1.0 and sidebands at μ/2 = 0.25, error ≈ 10<sup>−15</sup>), recovered message, and output-SNR curve.</div>
+  channel SNR 25 dB. Top: controls. Middle: key numbers (measured output SNR next to theory). Bottom: the Waveform tab,
+  with the dashed envelope 1 + μ·m(t), and the explanation panel.</div>
 </figure>
 
 <h3>4.1 Preliminary results</h3>
@@ -141,8 +142,8 @@ the envelope crosses zero and the envelope detector distorts the message: output
 
 <figure>
   <div class="pair">
-    <div class="crop" style="aspect-ratio: 1047 / 569"><img src="../shots/fig2-overmod.png" style="width: 275.07%; margin-left: -171.25%; margin-top: -16.52%" /></div>
-    <div class="crop" style="aspect-ratio: 1047 / 569"><img src="../shots/fig2-overmod.png" style="width: 275.07%; margin-left: -68.1%; margin-top: -158.83%" /></div>
+    <div class="crop" style="aspect-ratio: 1625 / 871"><img src="../v2/shots/r2-over-wave.png" style="width: 160%; margin-left: -9.42%; margin-top: -47.2%" /></div>
+    <div class="crop" style="aspect-ratio: 1625 / 871"><img src="../v2/shots/r2-over-out.png" style="width: 160%; margin-left: -9.42%; margin-top: -47.2%" /></div>
   </div>
   <div class="cap"><b>Figure 2.</b> Over-modulation, μ = 1.25, no noise. Left: the envelope (dashed) crosses zero.
   Right: the envelope detector output (green) is clipped at the troughs compared with the original (blue).</div>
@@ -178,12 +179,13 @@ bandwidth. FM uses the most bandwidth and gives the best SNR, as long as it stay
 </div>
 
 <figure>
-  <div class="crop" style="aspect-ratio: 2127 / 625"><img src="../shots/fig5-fmthresh.png" style="width: 135.4%; margin-left: -33.52%; margin-top: -36.44%" /></div>
-  <div class="crop" style="aspect-ratio: 2127 / 571; margin-top: 4px"><img src="../shots/fig5-fmthresh.png" style="width: 135.4%; margin-left: -33.52%; margin-top: -108.56%" /></div>
-  <div class="cap"><b>Figure 3.</b> FM with β = 5 at a channel SNR of 10 dB. Top: spectrum with Bessel lines at
-  f<sub>c</sub> ± n·f<sub>m</sub> (J<sub>2</sub> is almost zero at β = 5, as theory predicts). Bottom left: the recovered
-  message is badly corrupted. Bottom right: measured output SNR (green) falls below the theory line under ~15 dB,
-  which is the FM threshold (see Table 4).</div>
+  <div class="pair">
+    <div class="crop" style="aspect-ratio: 1625 / 871"><img src="../v2/shots/r3-fm-spec.png" style="width: 160%; margin-left: -9.42%; margin-top: -47.2%" /></div>
+    <div class="crop" style="aspect-ratio: 1625 / 871"><img src="../v2/shots/r3-fm-snr.png" style="width: 160%; margin-left: -9.42%; margin-top: -47.2%" /></div>
+  </div>
+  <div class="cap"><b>Figure 3.</b> FM with β = 5 at a channel SNR of 10 dB. Left: spectrum with Bessel lines at
+  f<sub>c</sub> ± n·f<sub>m</sub> (J<sub>2</sub> is almost zero at β = 5, as theory predicts) and the noise floor. Right: the Noise
+  test tab. Measured output SNR (green) follows the theory line down to ~15 dB and then falls away: the FM threshold.</div>
 </figure>
 
 <div class="avoid">
@@ -198,7 +200,7 @@ bandwidth. FM uses the most bandwidth and gives the best SNR, as long as it stay
 </table>
 <p class="cap">Above ~15 dB the FM formula holds. Below it, noise starts to spin the phase of the received signal and
 "clicks" appear, so the output SNR falls far below theory. At 5–10 dB, AM is actually better than FM. The app shows this
-as the measured points leaving the theory line (Figure 3, bottom right).</p>
+as the measured points leaving the theory line (Figure 3, right).</p>
 </div>
 
 
@@ -218,6 +220,9 @@ as the measured points leaving the theory line (Figure 3, bottom right).</p>
     follows theory up to 50 dB.</li>
   <li><b>Plotting speed on phones.</b> A 40 ms block has 16 384 points. <i>Fix:</i> draw one min–max line per screen pixel,
     and use plain JavaScript with no libraries. One full update takes ~10 ms.</li>
+  <li><b>A cluttered first interface.</b> The first version showed five plots and six sliders at once, which was hard to
+    follow. <i>Fix:</i> redesigned it around one plot with tabs, one index slider, and four key numbers, with the
+    less-used settings tucked away.</li>
 </ol>
 
 <h2>6. Remaining work and plan</h2>

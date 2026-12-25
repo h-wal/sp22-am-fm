@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SP22 Final Report — AM/FM Signal Lab</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.2/cmu-serif.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.2/cmu-typewriter-text.css">
+<style>
+  @page { size: A4; margin: 24mm 24mm 22mm 24mm; }
+  @page title { margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "CMU Serif", "Latin Modern Roman", "Times New Roman", serif; font-size: 11.3pt; line-height: 1.38; color: #000; margin: 0;
+         text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  p { margin: 0 0 7px; }
+  p + p { text-indent: 1.4em; }
+  a { color: #00008b; text-decoration: none; }
+  code, pre, .tt { font-family: "CMU Typewriter Text", Menlo, monospace; }
+  code { font-size: 10pt; }
+  i.v { font-style: italic; }
+  .fill { background: #fff1a6; padding: 0 4px; font-style: italic; }
+
+  /* title page */
+  .titlepage { page: title; height: 297mm; box-sizing: border-box; padding: 34mm 24mm 24mm; text-align: center; display: flex; flex-direction: column; }
+  .titlepage .inst { font-size: 17pt; font-weight: 700; margin-bottom: 4px; }
+  .titlepage .prog { font-size: 13pt; margin-bottom: 26mm; }
+  .titlepage .rule { border-top: 1.4px solid #000; border-bottom: 0.6px solid #000; height: 2px; margin: 0 6mm; }
+  .titlepage h1 { font-size: 25pt; line-height: 1.2; margin: 9mm 0 4mm; }
+  .titlepage .sub { font-size: 14pt; font-style: italic; margin-bottom: 9mm; }
+  .titlepage .kind { font-size: 13.5pt; margin: 16mm 0 14mm; letter-spacing: 0.3px; }
+  .titlepage table { margin: 0 auto; font-size: 12.5pt; border-collapse: collapse; text-align: left; }
+  .titlepage td { padding: 4px 10px; }
+  .titlepage td:first-child { font-weight: 700; text-align: right; }
+  .titlepage .foot { margin-top: auto; font-size: 11pt; }
+
+  /* chapters and sections */
+  .chapter { break-before: page; padding-top: 18mm; }
+  .chapter .cn { font-size: 19pt; font-weight: 700; margin: 0 0 9mm; }
+  .chapter h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 11mm; text-align: left; }
+  .unnum h1 { margin-top: 0; }
+  h2 { font-size: 14pt; margin: 15px 0 6px; text-align: left; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 12px 0 5px; text-align: left; break-after: avoid; }
+  h2 .n, h3 .n { display: inline-block; min-width: 2.2em; margin-right: 0.35em; }
+  h3 .n { min-width: 2.9em; }
+
+  /* contents */
+  .toc { margin-top: 4mm; }
+  .toc div { display: flex; align-items: baseline; margin: 1px 0; }
+  .toc .c { font-weight: 700; margin-top: 6px; }
+  .toc .s { padding-left: 1.6em; }
+  .toc .t { flex: none; }
+  .toc .t .n { display: inline-block; min-width: 1.6em; }
+  .toc .s .t .n { min-width: 2.4em; }
+  .toc .dots { flex: 1; border-bottom: 1px dotted #555; margin: 0 6px 4px; }
+  .toc .c .dots { border: none; }
+  .toc .pg { flex: none; min-width: 1.4em; text-align: right; }
+
+  /* lists */
+  ul, ol { margin: 3px 0 8px; padding-left: 1.6em; }
+  li { margin: 2px 0; }
+  dl { margin: 4px 0 8px; }
+  dt { font-weight: 700; margin-top: 8px; break-after: avoid; }
+  dd { margin: 1px 0 0 1.6em; }
+
+  /* equations */
+  .eq { display: flex; align-items: center; margin: 8px 0 9px; break-inside: avoid; }
+  .eq .m { flex: 1; text-align: center; font-size: 11.8pt; }
+  .eq .num { flex: none; width: 3.2em; text-align: right; }
+  .m i { font-style: italic; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 0.8px solid #000; padding: 0 3px 1px; }
+  .frac > span:last-child { padding: 1px 3px 0; }
+
+  /* figures and tables */
+  figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figure img.shot { width: 100%; border: 0.6px solid #888; }
+  figcaption, .tcap { font-size: 10pt; text-align: center; margin-top: 5px; line-height: 1.3; }
+  figcaption b, .tcap b { font-weight: 700; }
+  .tbl { margin: 10px 0 12px; break-inside: avoid; }
+  .tcap { margin: 0 0 5px; }
+  table.bt { border-collapse: collapse; margin: 0 auto; font-size: 10.2pt; text-align: center; }
+  table.bt thead tr:first-child th { border-top: 1.4px solid #000; }
+  table.bt thead tr:last-child th { border-bottom: 0.7px solid #000; }
+  table.bt tbody tr:last-child td { border-bottom: 1.4px solid #000; }
+  table.bt th, table.bt td { padding: 3px 9px; }
+  table.bt th { font-weight: 700; }
+  table.bt .l { text-align: left; }
+  table.bt.wide { width: 100%; }
+  table.bt td.ok { font-weight: 700; }
+  .bad { font-style: italic; }
+
+  /* code */
+  pre { font-size: 9.2pt; line-height: 1.32; background: #f6f6f6; border: 0.6px solid #ccc; padding: 7px 9px; margin: 6px 0 10px; text-align: left; white-space: pre-wrap; break-inside: avoid; }
+  .algo { border-top: 1.2px solid #000; border-bottom: 1.2px solid #000; margin: 10px 0 12px; break-inside: avoid; }
+  .algo .h { border-bottom: 0.7px solid #000; padding: 3px 2px; font-weight: 700; }
+  .algo pre { background: none; border: none; margin: 0; padding: 5px 2px 6px; font-size: 9pt; }
+
+  .pair { display: flex; gap: 10px; }
+  .pair > figure { flex: 1; margin-top: 4px; }
+  .issue { break-inside: avoid; margin: 0 0 10px; }
+  .issue .q { font-weight: 700; }
+  .box { border: 0.8px solid #000; padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .nobreak { break-inside: avoid; }
+  svg text { font-family: "CMU Serif", "Times New Roman", serif; }
+</style>
+</head>
+<body>
+
+<!-- ======================= TITLE PAGE ======================= -->
+<section class="titlepage">
+  <div class="inst">Indian Institute of Technology Madras</div>
+  <div class="prog">BS Electronic Systems</div>
+  <div class="rule"></div>
+  <h1>AM/FM Signal Lab</h1>
+  <div class="sub">A web app for AM and FM modulation and demodulation:<br>waveform, spectrum and SNR, measured against theory</div>
+  <div class="rule"></div>
+  <div class="kind">Signal Processing Project Report</div>
+  <table>
+    <tr><td>Author</td><td>Harsh Agarwal</td></tr>
+    <tr><td>Roll Number</td><td>23f3000123</td></tr>
+    <tr><td>Project Code</td><td>SP22</td></tr>
+    <tr><td>Course</td><td>EE4999 Signal Processing, Term T3 2026</td></tr>
+    <tr><td>Submission Date</td><td>{{DATE}}</td></tr>
+    <tr><td>Instructor</td><td>{{INSTRUCTOR}}</td></tr>
+  </table>
+  <div class="foot">Individual project</div>
+</section>
+
+<!-- ======================= CONTENTS ======================= -->
+<section class="chapter unnum" style="break-before: auto; padding-top: 6mm">
+  <h1>Contents</h1>
+  <div class="toc" id="toc"><!--TOC--></div>
+</section>
+
+<!-- ======================= ABSTRACT ======================= -->
+<section class="chapter unnum" id="abstract">
+  <h1>Abstract</h1>
+  <p>Amplitude and frequency modulation are usually taught as formulas: an output-SNR expression for each scheme,
+  Carson's rule for FM bandwidth, Bessel functions for the FM spectrum. Students rarely get to <em>see</em> these
+  results or test them. This project builds <b>AM/FM Signal Lab</b>, a web app that simulates seven analog schemes:
+  conventional AM, DSB-SC, SSB (upper and lower), VSB, FM and PM. For each one the app generates the
+  modulated signal, adds white Gaussian noise at a chosen channel SNR, and demodulates it with a realistic receiver
+  (envelope detector, coherent detector or FM discriminator). It shows the waveform, the spectrum, the recovered
+  message and an output-SNR curve, each placed next to the textbook prediction.</p>
+  <p>The signal processing is written from scratch in about 570 lines of JavaScript with no libraries. It uses a
+  radix-2 FFT, FFT-domain filters, the Hilbert transform and the analytic signal. All frequencies are snapped to the
+  25 Hz FFT grid, so spectral lines are exact, and output SNR is measured with a least-squares gain fit. The user can
+  vary the modulation index, the message and carrier frequencies, the channel SNR, the receiver's carrier phase and
+  frequency error, and FM pre-emphasis. The output can also be heard.</p>
+  <p>Measured values agree with theory to within 0.6 dB in every regime where the textbook formula applies.
+  FM Bessel line heights match to four decimal places. The two effects the formulas leave out, AM over-modulation and
+  the FM threshold, show up clearly. Seventeen automated tests check the engine. The app runs in any desktop or
+  phone browser.</p>
+  <p><b>Keywords:</b> amplitude modulation, frequency modulation, SSB, Hilbert transform, FFT, output SNR, FM threshold,
+  pre-emphasis, carrier synchronisation.</p>
+</section>
+
+<!-- ======================= 1 INTRODUCTION ======================= -->
+<section class="chapter" id="ch1">
+  <div class="cn">Chapter 1</div>
+  <h1>Introduction</h1>
+
+  <h2 id="s1-1"><span class="n">1.1</span>Motivation</h2>
+  <p>Modulation is how a low-frequency message, such as speech, is carried on a high-frequency carrier. Amplitude
+  modulation (AM) changes the height of the carrier. Frequency modulation (FM) changes how fast it oscillates. The
+  two families behave very differently, and the differences are the core of an analog-communication course:</p>
+  <ul>
+    <li>AM is simple to receive, but most of its power sits in a carrier that carries no information.</li>
+    <li>DSB-SC removes that carrier. SSB also removes one of the two identical sidebands, halving the bandwidth.
+      Both need a receiver that regenerates the carrier exactly.</li>
+    <li>FM trades extra bandwidth for less noise: double the frequency deviation and the output SNR rises by
+      about 6 dB. But below a certain channel SNR it collapses (the threshold effect).</li>
+  </ul>
+  <p>On paper these are a set of formulas. It is hard to build intuition for what the modulation index does to the
+  waveform, why the FM carrier line disappears at β ≈ 2.4, or how a 30° phase error ruins an SSB receiver but barely
+  affects DSB-SC. A tool that lets the learner move a slider and watch the waveform, spectrum and measured SNR
+  change, next to the theory, turns those formulas into something that can be checked by experiment.</p>
+  <p>The project is also a good exercise in the signal-processing side of the course. Every block in a radio,
+  including mixers, filters, the Hilbert transform, envelope and phase detection, and the SNR measurement itself,
+  has to be built from discrete-time operations, mostly in the frequency domain using the FFT.</p>
+
+  <h2 id="s1-2"><span class="n">1.2</span>Scope</h2>
+  <p><b>In scope.</b> Simulation of seven analog schemes (AM, DSB-SC, SSB upper/lower, VSB, FM, PM) with single-tone,
+  two-tone and triangle messages. An additive white Gaussian noise (AWGN) channel. Standard receivers for each scheme.
+  Live display of the waveform, spectrum, recovered message and output-SNR curve. Comparison with the textbook theory.
+  Receiver carrier phase and frequency errors. FM pre-emphasis and de-emphasis. Audio playback. Automated tests. The
+  platform is a single-page web app, so it runs on desktop, Android and iOS browsers without installation.</p>
+  <p><b>Out of scope.</b> Real radio hardware or recorded RF signals. Fading and multipath channels. Digital
+  modulation (ASK/PSK/QAM). Carrier-recovery loops (PLL, Costas loop). Speech-file input. These are listed as
+  future work in Chapter 8.</p>
+</section>
+
+<!-- ======================= 2 PROBLEM STATEMENT ======================= -->
+<section class="chapter" id="ch2">
+  <div class="cn">Chapter 2</div>
+  <h1>Problem Statement</h1>
+  <p>The project code SP22 asks for a <i>“web/Android/iOS app for AM and FM modulation–demodulation: simulate AM
+  variants and FM; vary the modulation index and observe spectrum, waveform, and SNR.”</i></p>
+  <p>Stated as an engineering problem: build an app that, for any chosen analog modulation scheme and settings,</p>
+  <ol>
+    <li>generates the message <i>m</i>(<i>t</i>) and the modulated signal <i>s</i>(<i>t</i>);</li>
+    <li>passes <i>s</i>(<i>t</i>) through an AWGN channel at a user-chosen channel SNR;</li>
+    <li>recovers the message with the receiver a real system would use;</li>
+    <li>shows the waveform and spectrum, and measures the output SNR and the occupied bandwidth;</li>
+    <li>compares each measurement with the textbook prediction, so the user can judge where theory holds and
+      where it breaks down.</li>
+  </ol>
+  <p>The app must respond in real time (well under 100 ms per change), so that moving a slider feels immediate. It
+  must run on phones as well as desktops. Its numbers must be trustworthy: a learner should be able to rely on
+  “measured 25.5 dB, theory 25.2 dB”. That requires the spectrum to be free of leakage and the SNR to be defined the
+  same way for every receiver.</p>
+</section>
+
+<!-- ======================= 3 GOALS ======================= -->
+<section class="chapter" id="ch3">
+  <div class="cn">Chapter 3</div>
+  <h1>Goals &amp; Objectives</h1>
+
+  <h2 id="s3-1"><span class="n">3.1</span>Primary Goal</h2>
+  <p>Build an accurate, interactive, cross-platform simulator of analog AM and FM systems. It must show how the
+  modulation index and channel noise affect the waveform, the spectrum and the output SNR, and it must check every
+  result against theory.</p>
+
+  <h2 id="s3-2"><span class="n">3.2</span>Specific Objectives</h2>
+  <div class="tbl">
+  <div class="tcap"><b>Table 3.1:</b> Objectives and their status at submission.</div>
+  <table class="bt wide">
+    <thead><tr><th>#</th><th class="l">Objective</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>O1</td><td class="l">Simulate AM variants (AM, DSB-SC, SSB upper/lower, VSB), FM, and PM as an extra.</td><td>Completed</td></tr>
+      <tr><td>O2</td><td class="l">Let the user vary the modulation index (μ, β, <i>k<sub>p</sub></i>), message type and frequency, carrier frequency, bandwidth and channel SNR.</td><td>Completed</td></tr>
+      <tr><td>O3</td><td class="l">Show the waveform, spectrum (dB and linear) and recovered message, with the 99% occupied bandwidth and line-by-line comparison with theory.</td><td>Completed</td></tr>
+      <tr><td>O4</td><td class="l">Measure output SNR against channel SNR, averaged over several noise runs, and plot it with the theory curve. Show the FM threshold.</td><td>Completed</td></tr>
+      <tr><td>O5</td><td class="l">Model real receiver problems: carrier phase/frequency error in coherent detectors, over-modulation in AM, pre-/de-emphasis in FM.</td><td>Completed</td></tr>
+      <tr><td>O6</td><td class="l">Run on desktop and phone browsers, let the user listen to the signals, and verify the engine with automated tests.</td><td>Completed</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Items planned at mid-term but not built (a PLL demodulator, speech-file input, an installable offline app and
+  PNG export) are listed honestly in Section 8.2.</p>
+</section>
+
+<!-- ======================= 4 METHODOLOGY ======================= -->
+<section class="chapter" id="ch4">
+  <div class="cn">Chapter 4</div>
+  <h1>Methodology</h1>
+
+  <h2 id="s4-1"><span class="n">4.1</span>System Overview</h2>
+  <p>The app models a complete analog link, shown in Figure 4.1. A message is generated and limited to bandwidth
+  <i>W</i>. It is modulated onto a carrier at <i>f<sub>c</sub></i>, and white Gaussian noise is added. The receiver
+  band-pass filters the signal, detects it and low-pass filters the result. The recovered message
+  <i>m̂</i>(<i>t</i>) is then compared with the original <i>m</i>(<i>t</i>) to measure the output SNR. In parallel,
+  the FFT of <i>s</i>(<i>t</i>) gives the spectrum and the occupied bandwidth.</p>
+
+  <figure>
+  <svg viewBox="0 0 700 360" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="12">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+    <g fill="none" stroke="#000" stroke-width="1.1">
+      <rect x="280" y="6" width="150" height="44" rx="4" fill="#f2f2f2"/>
+      <rect x="10" y="70" width="110" height="62" rx="4"/>
+      <rect x="150" y="70" width="100" height="62" rx="4" stroke-dasharray="4 3"/>
+      <rect x="280" y="70" width="150" height="62" rx="4"/>
+      <circle cx="480" cy="101" r="13"/>
+      <rect x="530" y="70" width="160" height="62" rx="4"/>
+      <rect x="500" y="186" width="190" height="84" rx="4"/>
+      <rect x="385" y="198" width="90" height="60" rx="4"/>
+      <rect x="270" y="198" width="85" height="60" rx="4" stroke-dasharray="4 3"/>
+      <rect x="140" y="198" width="100" height="60" rx="4"/>
+      <rect x="10" y="300" width="250" height="50" rx="4" fill="#f2f2f2"/>
+    </g>
+    <g stroke="#000" stroke-width="1.1" marker-end="url(#ar)">
+      <line x1="120" y1="101" x2="148" y2="101"/>
+      <line x1="250" y1="101" x2="278" y2="101"/>
+      <line x1="430" y1="101" x2="465" y2="101"/>
+      <line x1="493" y1="101" x2="528" y2="101"/>
+      <line x1="480" y1="52" x2="480" y2="86"/>
+      <line x1="355" y1="70" x2="355" y2="52"/>
+      <line x1="610" y1="132" x2="610" y2="184"/>
+      <line x1="500" y1="228" x2="477" y2="228"/>
+      <line x1="385" y1="228" x2="357" y2="228"/>
+      <line x1="270" y1="228" x2="242" y2="228"/>
+      <line x1="190" y1="258" x2="190" y2="298"/>
+      <line x1="45" y1="132" x2="45" y2="298"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="355" y="24" font-weight="700">FFT analysis</text><text x="355" y="40">spectrum · 99% band · J<tspan baseline-shift="sub" font-size="8.5">n</tspan>(β)</text>
+      <text x="490" y="44" text-anchor="start">AWGN w(t), N<tspan baseline-shift="sub" font-size="8.5">0</tspan> set by γ</text>
+      <text x="65" y="92" font-weight="700">Message</text><text x="65" y="108">tone / two-tone /</text><text x="65" y="123">triangle, LPF to W</text>
+      <text x="200" y="92" font-weight="700">Pre-emphasis</text><text x="200" y="108">1 + jf/f<tspan baseline-shift="sub" font-size="8.5">1</tspan></text><text x="200" y="123">(FM, optional)</text>
+      <text x="355" y="92" font-weight="700">Modulator</text><text x="355" y="108">AM · DSB-SC · SSB · VSB</text><text x="355" y="123">FM · PM</text>
+      <text x="480" y="106" font-size="16">+</text>
+      <text x="610" y="92" font-weight="700">Band-pass filter</text><text x="610" y="108">signal band only</text><text x="610" y="123">(Carson band for FM/PM)</text>
+      <text x="595" y="205" font-weight="700">Detector</text>
+      <text x="595" y="221" font-size="11">envelope (AM)</text>
+      <text x="595" y="237" font-size="11">coherent: × 2cos((ω<tspan baseline-shift="sub" font-size="8">c</tspan>+2πΔf)t+φ)</text>
+      <text x="595" y="253" font-size="11">discriminator (FM, PM)</text>
+      <text x="430" y="223" font-weight="700">Low-pass W</text><text x="430" y="240">FFT-domain</text>
+      <text x="312" y="218" font-weight="700">De-emph.</text><text x="312" y="234">(FM) or</text><text x="312" y="249">∫ dt (PM)</text>
+      <text x="190" y="223" font-weight="700">Output m̂(t)</text><text x="190" y="240">plot + listen</text>
+      <text x="135" y="321" font-weight="700">SNR measurement</text><text x="135" y="338">least-squares fit of m̂ to m, vs theory</text>
+      <text x="447" y="94" font-size="10.5" font-style="italic">s(t)</text>
+      <text x="511" y="94" font-size="10.5" font-style="italic">r(t)</text>
+      <text x="624" y="162" font-size="10.5" font-style="italic">y(t)</text>
+      <text x="32" y="215" font-size="10.5" font-style="italic">m(t)</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 4.1:</b> Block diagram of the simulated link. Dashed blocks are optional and used only for FM or PM. Grey blocks are the measurements.</figcaption>
+  </figure>
+
+  <p>All signals are discrete-time. The sampling rate is <i>F<sub>s</sub></i> = 409.6 kHz and each run uses
+  <i>N</i> = 16 384 samples, which is 40 ms. The FFT bin spacing is therefore <i>F<sub>s</sub></i>/<i>N</i> = 25 Hz.
+  The default settings are a 1 kHz message, a 20 kHz carrier and <i>W</i> = 4 kHz. The sampling rate is about
+  20 times the carrier frequency, so waveforms plot smoothly and an FM signal with β = 5 (12 kHz wide) stays far
+  below the Nyquist frequency of 204.8 kHz.</p>
+
+  <h2 id="s4-2"><span class="n">4.2</span>Signal Processing Techniques</h2>
+
+  <h3 id="s4-2-1"><span class="n">4.2.1</span>Filtering</h3>
+  <p>Every filter in the system is applied in the frequency domain. The block is transformed with the FFT, each bin
+  <i>k</i> is multiplied by <i>H</i>(<i>f<sub>k</sub></i>), and the result is transformed back. The simulated
+  signals are periodic over the 40 ms block (every tone sits exactly on a bin), so this circular filtering is exact
+  and adds no edge effects. Six filters are built this way:</p>
+  <ul>
+    <li><b>Ideal low-pass and band-pass filters</b> (brick-wall, zero phase). The message is low-passed to <i>W</i>.
+      The receiver input is band-passed to the signal band. Each detector output is low-passed to <i>W</i>.</li>
+    <li><b>VSB shaping filter</b>, a linear ramp across <i>f<sub>c</sub></i> ± <i>f<sub>v</sub></i>
+      (<i>f<sub>v</sub></i> = 0.3<i>W</i>). It satisfies <i>H</i>(<i>f<sub>c</sub></i>+<i>f</i>) +
+      <i>H</i>(<i>f<sub>c</sub></i>−<i>f</i>) = 1, which is the condition for distortion-free coherent detection.</li>
+    <li><b>Hilbert transformer</b>, <i>H</i>(<i>f</i>) = −<i>j</i> sgn(<i>f</i>). It is used to build SSB signals
+      and the analytic signal.</li>
+    <li><b>Pre-emphasis</b> <i>H</i>(<i>f</i>) = 1 + <i>jf</i>/<i>f</i><sub>1</sub> and <b>de-emphasis</b>
+      1/(1 + <i>jf</i>/<i>f</i><sub>1</sub>), with the broadcast time constant τ = 75 µs
+      (<i>f</i><sub>1</sub> = 1/2πτ ≈ 2122 Hz).</li>
+    <li><b>Integrator</b> (divide by <i>j</i>2π<i>f</i>) for FM and PM, and a <b>differentiator</b> (multiply by
+      <i>j</i>2π<i>f</i>) to find the peak slope of the message for PM.</li>
+  </ul>
+
+  <h3 id="s4-2-2"><span class="n">4.2.2</span>Transform-Domain Analysis</h3>
+  <p>A radix-2 decimation-in-time FFT (Cooley–Tukey, with cached twiddle factors) gives the spectrum of every
+  signal. The one-sided amplitude spectrum is scaled so that a cosine of amplitude <i>A</i> appears as a line of
+  height <i>A</i>.</p>
+  <p>The key design decision is <b>coherent sampling</b>. The message frequency, carrier frequency, bandwidth and
+  receiver frequency error are all snapped to multiples of 25 Hz, so every tone completes a whole number of cycles in
+  the block. There is then no spectral leakage. A tone falls on exactly one bin, so measured line heights can be
+  compared directly with theory, for example the FM Bessel coefficients <i>J<sub>n</sub></i>(β), and they agree to
+  four decimal places (Table 7.4).</p>
+  <p>From the spectrum the app computes the <b>99% occupied bandwidth</b>: the narrowest band left after cutting
+  0.5% of the power from each side. It compares this with the theoretical band: 2<i>W</i> for AM and DSB-SC,
+  <i>W</i> for SSB, <i>W</i> + <i>f<sub>v</sub></i> for VSB, and Carson's rule for FM and PM.</p>
+
+  <h3 id="s4-2-3"><span class="n">4.2.3</span>Additional Methods</h3>
+  <dl>
+    <dt>Noise model and channel SNR.</dt>
+    <dd>Noise is white Gaussian, made by a seeded pseudo-random generator and the Box–Muller method, so a given
+      setting always gives the same noise. The channel SNR is the standard “baseband reference” γ =
+      <i>S<sub>i</sub></i>/(<i>N</i><sub>0</sub><i>W</i>). Here <i>S<sub>i</sub></i> is the received signal power and
+      <i>N</i><sub>0</sub>/2 the two-sided noise density. In discrete time the noise variance is
+      σ<sup>2</sup> = <i>N</i><sub>0</sub><i>F<sub>s</sub></i>/2. Using one definition of γ for every scheme makes the
+      comparisons fair.</dd>
+    <dt>Envelope detector.</dt>
+    <dd>A half-wave rectifier followed by the low-pass filter. This is the digital equivalent of the diode-RC circuit
+      in a real AM receiver.</dd>
+    <dt>Coherent detector with carrier errors.</dt>
+    <dd>The received signal is multiplied by a local carrier 2cos((ω<sub><i>c</i></sub> + 2πΔ<i>f</i>)<i>t</i> + φ) and
+      low-pass filtered. The user can set the phase error φ and the frequency error Δ<i>f</i> to see why these
+      receivers need carrier synchronisation.</dd>
+    <dt>FM discriminator.</dt>
+    <dd>The analytic signal <i>z</i>[<i>n</i>] = <i>y</i>[<i>n</i>] + <i>j</i>ŷ[<i>n</i>] is shifted to baseband. The
+      instantaneous frequency is then read from the phase of <i>z</i>[<i>n</i>+1]<i>z</i>*[<i>n</i>−1] (a central
+      difference). This needs no phase unwrapping. PM uses the same discriminator followed by an integrator.</dd>
+    <dt>Output SNR measurement.</dt>
+    <dd>Receivers scale the message differently (an envelope detector gives about <i>m</i>/π, a discriminator gives
+      hertz). So the best-fit gain <i>g</i> = ⟨<i>m̂</i>, <i>m</i>⟩/⟨<i>m</i>, <i>m</i>⟩ is found first, and then
+      SNR<sub>out</sub> = ‖<i>g m</i>‖²/‖<i>m̂</i> − <i>g m</i>‖². Everything that is not a scaled copy of the message
+      counts as noise, including distortion. Running the same chain with no noise gives the receiver's
+      <i>distortion floor</i>.</dd>
+    <dt>Averaging.</dt>
+    <dd>The SNR curve averages several independent noise runs per point, in linear units: 3 in the app (for speed),
+      8 in this report.</dd>
+  </dl>
+
+  <h2 id="s4-3"><span class="n">4.3</span>Theoretical Background</h2>
+  <p>The message <i>m</i>(<i>t</i>) is normalised to peak 1 and has power <i>P<sub>m</sub></i> (0.5 for a tone).
+  The transmitted signals are:</p>
+  <div class="eq"><span class="m">AM: <i>s</i>(<i>t</i>) = [1 + μ<i>m</i>(<i>t</i>)] cos ω<sub><i>c</i></sub><i>t</i>, &nbsp;&nbsp; DSB-SC: <i>s</i>(<i>t</i>) = <i>m</i>(<i>t</i>) cos ω<sub><i>c</i></sub><i>t</i></span><span class="num">(4.1)</span></div>
+  <div class="eq"><span class="m">SSB: <i>s</i>(<i>t</i>) = <i>m</i>(<i>t</i>) cos ω<sub><i>c</i></sub><i>t</i> ∓ <i>m̂</i>(<i>t</i>) sin ω<sub><i>c</i></sub><i>t</i> &nbsp;&nbsp;(− upper sideband, + lower)</span><span class="num">(4.2)</span></div>
+  <div class="eq"><span class="m">FM: <i>s</i>(<i>t</i>) = cos(ω<sub><i>c</i></sub><i>t</i> + 2πΔ<i>f</i> ∫<i>m</i> d<i>t</i>), &nbsp; β = Δ<i>f</i>/<i>f<sub>m</sub></i>; &nbsp;&nbsp; PM: <i>s</i>(<i>t</i>) = cos(ω<sub><i>c</i></sub><i>t</i> + <i>k<sub>p</sub></i><i>m</i>(<i>t</i>))</span><span class="num">(4.3)</span></div>
+  <p>In (4.2), <i>m̂</i>(<i>t</i>) is the Hilbert transform of <i>m</i>(<i>t</i>). For a tone, FM is a sum of lines at <i>f<sub>c</sub></i> + <i>nf<sub>m</sub></i> with heights
+  |<i>J<sub>n</sub></i>(β)|, and nearly all the power lies inside Carson's band <i>B</i> ≈ 2(Δ<i>f</i> + <i>f<sub>m</sub></i>).
+  For PM, Δ<i>f</i> = <i>k<sub>p</sub></i> max|<i>m′</i>|/2π.</p>
+  <p>The standard output-SNR results (Haykin, Lathi) for channel SNR γ = <i>S<sub>i</sub></i>/(<i>N</i><sub>0</sub><i>W</i>) are:</p>
+  <div class="eq"><span class="m">AM: SNR<sub>out</sub> = η γ, &nbsp; η = <span class="frac"><span>μ²<i>P<sub>m</sub></i></span><span>1 + μ²<i>P<sub>m</sub></i></span></span> &nbsp;&nbsp;&nbsp; DSB-SC, SSB, VSB: SNR<sub>out</sub> = γ</span><span class="num">(4.4)</span></div>
+  <div class="eq"><span class="m">FM: SNR<sub>out</sub> = 3<i>D</i>²<i>P<sub>m</sub></i> γ, &nbsp; <i>D</i> = Δ<i>f</i>/<i>W</i> &nbsp;&nbsp;&nbsp; PM: SNR<sub>out</sub> = <i>k<sub>p</sub></i>²<i>P<sub>m</sub></i> γ</span><span class="num">(4.5)</span></div>
+  <p>Equation (4.4) shows why AM wastes power: even at μ = 1 only a third of the tone power carries the message
+  (η = 33%), a loss of 4.8 dB against DSB-SC. Equation (4.5) shows the FM trade: output SNR grows with
+  <i>D</i>², that is with bandwidth. These FM results assume the carrier is much stronger than the noise. Below
+  roughly 10–15 dB of channel SNR, noise spikes (“clicks”) appear in the discriminator output and the curve
+  collapses. This is the <b>threshold effect</b>.</p>
+  <p><b>Carrier phase error.</b> If a coherent receiver's local carrier has phase error φ, the DSB-SC output becomes
+  <i>m</i>(<i>t</i>) cos φ, while the noise is unchanged. For SSB the output is <i>m</i> cos φ ± <i>m̂</i> sin φ. Since
+  <i>m̂</i> is orthogonal to <i>m</i>, the second term acts as distortion of power <i>P<sub>m</sub></i> sin²φ:</p>
+  <div class="eq"><span class="m">DSB-SC: SNR<sub>out</sub> = γ cos²φ &nbsp;&nbsp;&nbsp;&nbsp; SSB: SNR<sub>out</sub> = <span class="frac"><span>cos²φ</span><span>sin²φ + 1/γ</span></span></span><span class="num">(4.6)</span></div>
+  <p>The SSB result was derived for this project from the output expression above. It predicts that at γ = 30 dB a
+  phase error of only 10° drops SSB from 30 dB to 14.9 dB, while DSB-SC loses just 0.1 dB. A frequency error
+  Δ<i>f</i> is worse still. DSB-SC output becomes <i>m</i>(<i>t</i>) cos 2πΔ<i>ft</i> and fades in and out
+  (beats). SSB output has every frequency shifted by Δ<i>f</i>, which makes voices sound unnatural. No single SNR
+  value describes either case.</p>
+  <p><b>Pre-emphasis.</b> FM discriminator noise has a spectral density that grows as <i>f</i>², so most of the noise
+  sits near <i>W</i>. Pre-emphasis boosts high message frequencies before transmission and de-emphasis cuts them
+  (and the noise) after the discriminator. If the message is scaled by <i>a</i> after pre-emphasis to keep the same
+  peak deviation, the improvement is</p>
+  <div class="eq"><span class="m">I = <span class="frac"><span><i>a</i>²</span><span><i>R</i></span></span>, &nbsp;&nbsp; <i>R</i> = <span class="frac"><span>3</span><span><i>x</i>³</span></span>(<i>x</i> − tan<sup>−1</sup><i>x</i>), &nbsp; <i>x</i> = <i>W</i>/<i>f</i><sub>1</sub></span><span class="num">(4.7)</span></div>
+  <p>Here <i>R</i> is the fraction of discriminator noise that survives de-emphasis. For <i>W</i> = 4 kHz and a
+  1 kHz tone this gives I ≈ 3.6 dB.</p>
+</section>
+
+<!-- ======================= 5 IMPLEMENTATION ======================= -->
+<section class="chapter" id="ch5">
+  <div class="cn">Chapter 5</div>
+  <h1>Implementation Details</h1>
+
+  <h2 id="s5-1"><span class="n">5.1</span>Tools and Technologies</h2>
+  <div class="tbl">
+  <div class="tcap"><b>Table 5.1:</b> Tools used.</div>
+  <table class="bt wide">
+    <thead><tr><th class="l">Item</th><th class="l">Choice</th><th class="l">Why</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Language</td><td class="l">JavaScript (ES2020), HTML5, CSS</td><td class="l">Runs in every browser: desktop, Android, iOS</td></tr>
+      <tr><td class="l">DSP libraries</td><td class="l">None: FFT, filters, Hilbert, Bessel written from scratch</td><td class="l">Full control and understanding of every step</td></tr>
+      <tr><td class="l">Plots</td><td class="l">Hand-drawn SVG</td><td class="l">Crisp on any screen, no charting library</td></tr>
+      <tr><td class="l">Audio</td><td class="l">Web Audio API</td><td class="l">Built into browsers</td></tr>
+      <tr><td class="l">Testing</td><td class="l">Node.js built-in test runner (<code>node --test</code>)</td><td class="l">The same engine file runs in Node and the browser</td></tr>
+      <tr><td class="l">Build</td><td class="l">A 10-line Python script that inlines the code into one HTML file</td><td class="l">A single file to host, share or save for offline use</td></tr>
+      <tr><td class="l">Version control</td><td class="l">Git (public GitHub repository)</td><td class="l">History of every change</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="s5-2"><span class="n">5.2</span>Software Architecture</h2>
+  <p>The code is split into a pure signal-processing engine and a user interface. The engine has no knowledge of the
+  page. It takes a settings object and returns arrays and numbers, so the same file is used by the app, the test
+  suite and the scripts that produced every table and chart in Chapter 7.</p>
+  <div class="tbl">
+  <div class="tcap"><b>Table 5.2:</b> Source files.</div>
+  <table class="bt wide">
+    <thead><tr><th class="l">File</th><th>Lines</th><th class="l">Role</th></tr></thead>
+    <tbody>
+      <tr><td class="l"><code>dsp.js</code></td><td>573</td><td class="l">Engine: FFT, filters, message, modulators, channel, receivers, SNR, theory, sweep</td></tr>
+      <tr><td class="l"><code>v2/page.html</code></td><td>213</td><td class="l">Page layout and styles</td></tr>
+      <tr><td class="l"><code>v2/ui.js</code></td><td>381</td><td class="l">Controls, SVG plots, explanations, audio, CSV copy</td></tr>
+      <tr><td class="l"><code>v2/build.py</code></td><td>10</td><td class="l">Inlines engine + UI into <code>v2/index.html</code> (61 kB, the app)</td></tr>
+      <tr><td class="l"><code>tools/test.js</code></td><td>134</td><td class="l">17 automated tests (Section 7.2)</td></tr>
+      <tr><td class="l"><code>tools/results.js</code>, <code>figures.js</code></td><td>141</td><td class="l">Produce the result tables and charts of this report</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Data flow for one update: when a control changes, the UI calls <code>simulate(settings)</code>. The engine
+  snaps the frequencies to the grid, builds the message, modulates it, adds noise, runs the receiver (once with
+  noise and once without), measures the SNR and computes the spectrum. The UI then redraws the active tab. The
+  SNR-curve tab calls <code>sweep()</code>, which reuses the transmitted signal and runs 21 channel SNRs × 3
+  noise runs. Results are cached until a setting that affects them changes.</p>
+
+  <h2 id="s5-3"><span class="n">5.3</span>Key Algorithms</h2>
+  <div class="algo">
+    <div class="h">Algorithm 1: One simulation run (<code>simulate</code> in dsp.js)</div>
+<pre>input: scheme, message type, f_m, f_c, W, index (μ / β / k_p), γ, seed, φ, Δf, pre-emphasis
+ 1  snap f_m, f_c, W, Δf to multiples of 25 Hz        // coherent sampling: no leakage
+ 2  m ← message(type, f_m);  m ← LPF_W(m);  m ← m / max|m|; P_m ← mean(m²)
+ 3  if FM and pre-emphasis: m_tx ← (1 + jf/f₁)·m, rescaled to peak 1
+ 4  s ← modulate(scheme, m_tx)                        // eq. 4.1–4.3
+ 5  S_i ← mean(s²);  N₀ ← S_i / (γ W);  w ← Gaussian(σ² = N₀ F_s / 2, seed)
+ 6  y ← BPF_band(s + w)                               // band from Section 4.2.2
+ 7  v ← detector(scheme, y)                           // envelope, coherent or discriminator
+ 8  m̂ ← LPF_W(v), then de-emphasis (FM) or integrate (PM); remove mean
+ 9  g ← ⟨m̂,m⟩/⟨m,m⟩;  SNR_out ← ‖g m‖² / ‖m̂ − g m‖²
+10  repeat 6–9 with w = 0 to get the distortion floor
+11  A ← |FFT(s)| (one-sided); B₉₉ ← 99% occupied bandwidth; theory ← eq. 4.4–4.7
+return waveforms, spectra, SNR_out, theory, bandwidths, warnings</pre>
+  </div>
+  <p>The coherent detector and the discriminator are the two most important receiver blocks. Their code is
+  short:</p>
+<pre>// Coherent detector with a local-carrier phase error φ and frequency error Δf
+const phi = (p.phaseErr || 0) * Math.PI / 180;
+const wl  = wc + TWO_PI * (p.freqErr || 0);
+v = lowpass(y.map((x, n) => 2 * x * Math.cos(wl * n / FS + phi)), W);
+
+// FM discriminator: analytic signal → baseband → phase of z[n+1]·z*[n−1]
+const z = analytic(y);                       // keep positive frequencies only
+for (let n = 0; n &lt; N; n++) {                // shift down by the carrier
+  const c = Math.cos(wc * n / FS), s = Math.sin(wc * n / FS);
+  br[n] = z.re[n] * c + z.im[n] * s;   bi[n] = z.im[n] * c - z.re[n] * s;
+}
+for (let n = 0; n &lt; N; n++) {                // central difference, no unwrapping
+  const a = (n + 1) % N, b = (n - 1 + N) % N;
+  const re = br[a] * br[b] + bi[a] * bi[b], im = bi[a] * br[b] - br[a] * bi[b];
+  fi[n] = Math.atan2(im, re) * FS / (2 * TWO_PI);   // instantaneous frequency, Hz
+}</pre>
+  <p>The Hilbert transform zeroes the DC and Nyquist bins and multiplies positive-frequency bins by −<i>j</i> and
+  negative ones by +<i>j</i>. The analytic signal doubles the positive bins and zeroes the negative ones. The
+  integrator divides each bin by <i>j</i>2π<i>f</i>. Because the block is periodic and the message has zero mean,
+  this integral has no drift, unlike a running sum.</p>
+
+  <h2 id="s5-4"><span class="n">5.4</span>User Interface</h2>
+  <p>The interface (Figure 5.1) has three parts. A control bar holds the scheme buttons, the modulation-index
+  slider and the channel-SNR slider, with a “More settings” section for the message, frequencies, receiver errors
+  and pre-emphasis (Figure 5.2). A row of four number cards shows measured SNR, theoretical SNR, occupied bandwidth,
+  and either power efficiency, carrier power or Carson's bandwidth. The plot card has four tabs (Waveform,
+  Spectrum, Recovered, Noise test), and a side panel explains the current scheme with its formulas. Warnings appear
+  in amber, for example for over-modulation or a carrier frequency error. Every number updates as a slider
+  moves.</p>
+  <figure><img class="shot" src="../img/full.png" style="width:92%"><figcaption><b>Figure 5.1:</b> The app on a desktop browser (AM, μ = 0.6, 25 dB channel SNR, Waveform tab).</figcaption></figure>
+  <figure><img class="shot" src="../img/controls.png"><figcaption><b>Figure 5.2:</b> “More settings” opened: message type and frequency, carrier, bandwidth, SSB sideband, receiver carrier phase and frequency error, FM pre-emphasis.</figcaption></figure>
+  <p>On phones the layout collapses to one column. The app has no server, so all computation happens in the
+  user's browser. The engine computes a full update in about 8–12 ms and an averaged SNR sweep in about 240 ms (measured in
+  Node.js on the development laptop).
+  The <b>Listen</b> buttons play the message or the receiver output through the Web Audio API. The signal is
+  decimated by 8 to 51.2 kHz and the 40 ms block is looped for 3 seconds. <b>Copy CSV</b> copies the SNR-curve
+  data for use in a spreadsheet.</p>
+</section>
+
+<!-- ======================= 6 PROBLEMS ======================= -->
+<section class="chapter" id="ch6">
+  <div class="cn">Chapter 6</div>
+  <h1>Problems Faced &amp; Solutions</h1>
+
+  <div class="issue"><p class="q">Issue 1: Smeared spectral lines that did not match the Bessel values.</p>
+  <p><b>Solution:</b> With arbitrary frequencies, a tone does not complete a whole number of cycles in the 40 ms
+  block, so its energy leaks into neighbouring FFT bins. For example, a 1010 Hz tone of amplitude 1 shows a tallest
+  bin of only 0.754, which is 25% low. That makes a line-by-line check against Bessel values meaningless. I made all
+  frequencies snap to multiples of the 25 Hz bin spacing (coherent sampling). Each tone now falls on exactly one
+  bin, and FM line heights match <i>J<sub>n</sub></i>(β) to four decimal places. The UI shows the snapped
+  value, so the user always knows the exact frequency.</p></div>
+
+  <div class="issue"><p class="q">Issue 2: Output SNR could not be compared across receivers.</p>
+  <p><b>Solution:</b> Each receiver scales the message differently. The envelope detector gives about
+  μ<i>m</i>/π. The discriminator gives hertz. A fixed scaling constant per receiver would have to be derived for
+  every scheme and setting, and any mistake would bias the SNR. Instead I used a least-squares fit: find the gain <i>g</i> that best matches <i>m̂</i> to <i>m</i>, and call the remainder noise.
+  This works for every receiver, needs no constants, and also counts distortion as noise, which is what a listener
+  hears. I also defined the channel SNR once, as γ = <i>S<sub>i</sub></i>/(<i>N</i><sub>0</sub><i>W</i>), so all
+  schemes are compared at the same input.</p></div>
+
+  <div class="issue"><p class="q">Issue 3: Phase unwrapping errors in the FM demodulator.</p>
+  <p><b>Solution:</b> Taking the angle of the analytic signal and differentiating needs phase unwrapping. Unwrapping
+  is fragile at low SNR: one noise jump of more than π is unwrapped the wrong way and leaves a permanent 2π step.
+  I used the phase of <i>z</i>[<i>n</i>+1]<i>z</i>*[<i>n</i>−1],
+  which gives the phase change directly in (−π, π]. The FM threshold that remains is the real one, not a software
+  artefact. It appears where theory predicts (Table 7.9).</p></div>
+
+  <div class="issue"><p class="q">Issue 4: Results that looked like bugs but were real effects.</p>
+  <p><b>Solution:</b> At μ = 1.25 the measured AM SNR was 10 dB below theory, and FM at low SNR was 15 dB below. To
+  tell a bug from a real effect, I added a second, noise-free run of the receiver (the distortion floor). For
+  μ = 1.25 the noise-free output quality is only 16.9 dB, so the shortfall is envelope distortion, not noise. That is
+  exactly the over-modulation effect. For FM the noise-free output is clean, so the drop is the threshold effect.
+  Both are now explained in the app with warnings.</p></div>
+
+  <div class="issue"><p class="q">Issue 5: The plot blew up when a carrier frequency error was added.</p>
+  <p><b>Solution:</b> With a frequency error the SSB output is a shifted tone, which is almost orthogonal to the
+  message. The best-fit gain <i>g</i> was then close to zero, and dividing the output by it for display produced
+  huge values and a reading of −279 dB. When the fit is poor the output is now scaled by its RMS value instead. The
+  number card shows “&lt; −60 dB”, and the theory card says there is no single SNR value. A test checks that a 50 Hz
+  error moves the USB output to 950 Hz and the LSB output to 1050 Hz.</p></div>
+
+  <div class="issue"><p class="q">Issue 6: One file that runs anywhere, online or offline.</p>
+  <p><b>Solution:</b> The engine and the page are separate source files, which keeps the engine testable in Node.js
+  but is awkward to host and share. A 10-line build script (<code>v2/build.py</code>) inlines both into one
+  self-contained HTML file; only the web font is fetched online, and a system font is used without it. The same file
+  is served by GitHub Pages, opens offline with a double-click, and runs on phones. For a while the app was hosted on
+  a sandboxed page that blocks file downloads, so CSV export copies the data to the clipboard instead, which works on
+  every host.</p></div>
+</section>
+
+<!-- ======================= 7 RESULTS ======================= -->
+<section class="chapter" id="ch7">
+  <div class="cn">Chapter 7</div>
+  <h1>Results &amp; Discussion</h1>
+
+  <h2 id="s7-1"><span class="n">7.1</span>Experimental Setup</h2>
+  <p>All results come from the same engine the app uses. They are produced by <code>tools/results.js</code> (tables),
+  <code>tools/figures.js</code> (charts) and <code>tools/test.js</code> (tests), so anyone can reproduce them with
+  Node.js. Unless a table says otherwise, the settings are those of Table 7.1. Each measured SNR is the average of 8
+  independent noise runs (seeds 1–8), taken in linear units and then converted to dB. A single run varies by about
+  ±0.5 dB (one standard deviation). The 8-run average is good to about ±0.2 dB.</p>
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.1:</b> Default simulation settings.</div>
+  <table class="bt">
+    <thead><tr><th class="l">Parameter</th><th>Value</th><th class="l">Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Sampling rate <i>F<sub>s</sub></i></td><td>409.6 kHz</td><td class="l">Message</td><td>1 kHz tone, <i>P<sub>m</sub></i> = 0.5</td></tr>
+      <tr><td class="l">Block length <i>N</i></td><td>16 384 (40 ms)</td><td class="l">Carrier <i>f<sub>c</sub></i></td><td>20 kHz</td></tr>
+      <tr><td class="l">Bin spacing</td><td>25 Hz</td><td class="l">Message bandwidth <i>W</i></td><td>4 kHz</td></tr>
+      <tr><td class="l">Channel SNR γ</td><td>30 dB</td><td class="l">VSB vestige <i>f<sub>v</sub></i></td><td>1.2 kHz (0.3<i>W</i>)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="s7-2"><span class="n">7.2</span>Quantitative Results</h2>
+  <p>Table 7.2 summarises the main checks. The detailed tables follow it.</p>
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.2:</b> Summary: expected versus observed.</div>
+  <table class="bt wide">
+    <thead><tr><th class="l">Metric</th><th>Expected</th><th>Observed</th></tr></thead>
+    <tbody>
+      <tr><td class="l">AM output SNR, μ = 1, γ = 30 dB</td><td>25.2 dB</td><td>25.5 dB</td></tr>
+      <tr><td class="l">DSB-SC / SSB output SNR, γ = 20 dB</td><td>20.0 dB</td><td>19.9 / 20.0 dB</td></tr>
+      <tr><td class="l">FM output SNR, β = 5, γ = 30 dB</td><td>33.7 dB</td><td>33.7 dB</td></tr>
+      <tr><td class="l">PM output SNR, <i>k<sub>p</sub></i> = 2, γ = 30 dB</td><td>33.0 dB</td><td>33.0 dB</td></tr>
+      <tr><td class="l">FM pre-emphasis improvement, β = 5</td><td>3.6 dB</td><td>3.5 dB</td></tr>
+      <tr><td class="l">FM line <i>J</i><sub>1</sub>(2)</td><td>0.5767</td><td>0.5767</td></tr>
+      <tr><td class="l">FM 99% bandwidth, β = 2 (Carson)</td><td>6.000 kHz</td><td>6.025 kHz</td></tr>
+      <tr><td class="l">SSB output SNR, phase error 30°, γ = 30 dB</td><td>4.8 dB</td><td>4.8 dB</td></tr>
+      <tr><td class="l">USB output tone, carrier 50 Hz high</td><td>950 Hz</td><td>950 Hz</td></tr>
+      <tr><td class="l">Update time per change (laptop)</td><td>&lt; 100 ms</td><td>8–12 ms</td></tr>
+      <tr><td class="l">Automated tests</td><td>17 pass</td><td>17 pass</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.3:</b> AM: effect of modulation index μ (γ = 30 dB). “Noise-free” is the output quality with no channel noise.</div>
+  <table class="bt">
+    <thead><tr><th>μ</th><th>Efficiency η</th><th>Theory (dB)</th><th>Measured (dB)</th><th>Noise-free (dB)</th></tr></thead>
+    <tbody>
+      <tr><td>0.25</td><td>3.0%</td><td>14.8</td><td>14.7</td><td>57.2</td></tr>
+      <tr><td>0.50</td><td>11.1%</td><td>20.5</td><td>20.4</td><td>62.8</td></tr>
+      <tr><td>0.75</td><td>22.0%</td><td>23.4</td><td>23.4</td><td>65.8</td></tr>
+      <tr><td>1.00</td><td>33.3%</td><td>25.2</td><td>25.5</td><td>67.6</td></tr>
+      <tr><td>1.25</td><td>43.9%</td><td>26.4</td><td class="bad">16.5</td><td class="bad">16.9</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.4:</b> FM spectral lines for β = 2: measured line heights against |<i>J<sub>n</sub></i>(2)|.</div>
+  <table class="bt">
+    <thead><tr><th>Line</th><th><i>f<sub>c</sub></i></th><th>±1<i>f<sub>m</sub></i></th><th>±2<i>f<sub>m</sub></i></th><th>±3<i>f<sub>m</sub></i></th><th>±4<i>f<sub>m</sub></i></th><th>±5<i>f<sub>m</sub></i></th></tr></thead>
+    <tbody>
+      <tr><td class="l">Theory |<i>J<sub>n</sub></i>(2)|</td><td>0.2239</td><td>0.5767</td><td>0.3528</td><td>0.1289</td><td>0.0340</td><td>0.0070</td></tr>
+      <tr><td class="l">Measured</td><td>0.2239</td><td>0.5767</td><td>0.3528</td><td>0.1289</td><td>0.0340</td><td>0.0070</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.5:</b> FM and PM: bandwidth and output SNR against index (γ = 30 dB).</div>
+  <table class="bt">
+    <thead><tr><th>Scheme</th><th>Index</th><th>Carson (kHz)</th><th>99% band (kHz)</th><th>Theory (dB)</th><th>Measured (dB)</th></tr></thead>
+    <tbody>
+      <tr><td>FM</td><td>β = 0.5</td><td>3</td><td>2.025</td><td>13.7</td><td>13.6</td></tr>
+      <tr><td>FM</td><td>β = 1</td><td>4</td><td>4.025</td><td>19.7</td><td>19.7</td></tr>
+      <tr><td>FM</td><td>β = 2</td><td>6</td><td>6.025</td><td>25.7</td><td>26.1</td></tr>
+      <tr><td>FM</td><td>β = 5</td><td>12</td><td>12.025</td><td>33.7</td><td>33.7</td></tr>
+      <tr><td>PM</td><td><i>k<sub>p</sub></i> = 0.5</td><td>3</td><td>2.025</td><td>21.0</td><td>21.0</td></tr>
+      <tr><td>PM</td><td><i>k<sub>p</sub></i> = 1</td><td>4</td><td>4.025</td><td>27.0</td><td>27.0</td></tr>
+      <tr><td>PM</td><td><i>k<sub>p</sub></i> = 2</td><td>6</td><td>6.025</td><td>33.0</td><td>33.0</td></tr>
+      <tr><td>PM</td><td><i>k<sub>p</sub></i> = 3</td><td>8</td><td>8.025</td><td>36.5</td><td>36.7</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>For a tone, FM with index β and PM with <i>k<sub>p</sub></i> = β produce the same spectrum. Their noise
+  results differ because the receivers differ. For FM, <i>D</i> = Δ<i>f</i>/<i>W</i> = β/4 here. For PM the
+  discriminator is followed by an integrator, which suppresses high-frequency noise. Both match eq. (4.5).</p>
+
+  <div class="pair">
+  <div class="tbl" style="flex:1">
+  <div class="tcap"><b>Table 7.6:</b> FM pre-emphasis (γ = 30 dB).</div>
+  <table class="bt">
+    <thead><tr><th rowspan="2">β</th><th colspan="2">Off (dB)</th><th colspan="2">On (dB)</th></tr><tr><th>Th.</th><th>Meas.</th><th>Th.</th><th>Meas.</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>19.7</td><td>19.7</td><td>23.3</td><td>23.3</td></tr>
+      <tr><td>2</td><td>25.7</td><td>26.1</td><td>29.3</td><td>29.6</td></tr>
+      <tr><td>5</td><td>33.7</td><td>33.7</td><td>37.3</td><td>37.2</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tbl" style="flex:1.25">
+  <div class="tcap"><b>Table 7.7:</b> Carrier phase error φ (γ = 30 dB).</div>
+  <table class="bt">
+    <thead><tr><th rowspan="2">φ</th><th colspan="2">DSB-SC (dB)</th><th colspan="2">SSB (dB)</th></tr><tr><th>Th.</th><th>Meas.</th><th>Th.</th><th>Meas.</th></tr></thead>
+    <tbody>
+      <tr><td>0°</td><td>30.0</td><td>29.9</td><td>30.0</td><td>30.0</td></tr>
+      <tr><td>15°</td><td>29.7</td><td>29.6</td><td>11.4</td><td>11.4</td></tr>
+      <tr><td>30°</td><td>28.8</td><td>28.6</td><td>4.8</td><td>4.8</td></tr>
+      <tr><td>45°</td><td>27.0</td><td>26.8</td><td>0.0</td><td>0.0</td></tr>
+      <tr><td>60°</td><td>24.0</td><td>23.9</td><td>−4.8</td><td>−4.8</td></tr>
+      <tr><td>75°</td><td>18.3</td><td>18.2</td><td>−11.4</td><td>−11.4</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+
+  <div class="pair">
+  <div class="tbl" style="flex:1">
+  <div class="tcap"><b>Table 7.8:</b> All schemes at γ = 20 dB (AM μ = 1, FM β = 5). Band = receiver band.</div>
+  <table class="bt">
+    <thead><tr><th class="l">Scheme</th><th>Band (kHz)</th><th>Th. (dB)</th><th>Meas. (dB)</th></tr></thead>
+    <tbody>
+      <tr><td class="l">AM</td><td>8.0</td><td>15.2</td><td>15.4</td></tr>
+      <tr><td class="l">DSB-SC</td><td>8.0</td><td>20.0</td><td>19.9</td></tr>
+      <tr><td class="l">SSB upper</td><td>4.0</td><td>20.0</td><td>20.0</td></tr>
+      <tr><td class="l">SSB lower</td><td>4.0</td><td>20.0</td><td>20.0</td></tr>
+      <tr><td class="l">VSB</td><td>5.2</td><td>20.0</td><td>19.4</td></tr>
+      <tr><td class="l">FM</td><td>18.0</td><td>23.7</td><td>23.6</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tbl" style="flex:1">
+  <div class="tcap"><b>Table 7.9:</b> Threshold: FM (β = 5) and AM (μ = 1) at low γ.</div>
+  <table class="bt">
+    <thead><tr><th rowspan="2">γ (dB)</th><th colspan="2">FM (dB)</th><th colspan="2">AM (dB)</th></tr><tr><th>Th.</th><th>Meas.</th><th>Th.</th><th>Meas.</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>8.7</td><td class="bad">−6.4</td><td>0.2</td><td>−1.8</td></tr>
+      <tr><td>10</td><td>13.7</td><td class="bad">4.5</td><td>5.2</td><td>4.5</td></tr>
+      <tr><td>15</td><td>18.7</td><td>18.5</td><td>10.2</td><td>10.1</td></tr>
+      <tr><td>20</td><td>23.7</td><td>23.6</td><td>15.2</td><td>15.4</td></tr>
+      <tr><td>25</td><td>28.7</td><td>28.7</td><td>20.2</td><td>20.5</td></tr>
+      <tr><td>30</td><td>33.7</td><td>33.7</td><td>25.2</td><td>25.5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+
+  <figure><img src="../fig-snr-curves.svg" style="width:96%"><figcaption><b>Figure 7.1:</b> Output SNR against channel SNR (8-run averages). FM beats AM by 8.5 dB above threshold, but by 10 dB it is no better than AM, and below that it is worse.</figcaption></figure>
+
+  <figure><img src="../fig-preemphasis.svg" style="width:88%"><figcaption><b>Figure 7.2:</b> FM β = 5 with and without pre-emphasis: a constant 3.6 dB gain above threshold.</figcaption></figure>
+  <figure><img src="../fig-phase-error.svg" style="width:88%"><figcaption><b>Figure 7.3:</b> Effect of receiver carrier phase error at γ = 30 dB, eq. (4.6). Lines are theory, dots are measured.</figcaption></figure>
+
+  <p><b>Automated tests.</b> Table 7.10 lists the 17 tests in <code>tools/test.js</code>. All pass
+  (<code>node --test tools/test.js</code>, about 4.5 s).</p>
+  <div class="tbl">
+  <div class="tcap"><b>Table 7.10:</b> Automated test cases.</div>
+  <table class="bt wide" style="font-size:9.4pt">
+    <thead><tr><th>#</th><th class="l">Test case</th><th class="l">Input</th><th class="l">Expected</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="l">FFT then inverse FFT</td><td class="l">random-like signal</td><td class="l">same signal, error &lt; 10<sup>−12</sup></td><td class="ok">Pass</td></tr>
+      <tr><td>2</td><td class="l">Parseval's theorem</td><td class="l">decaying cosine</td><td class="l">energy ratio 1 ± 10<sup>−12</sup></td><td class="ok">Pass</td></tr>
+      <tr><td>3</td><td class="l">No leakage on the grid</td><td class="l">cosine on bin 40</td><td class="l">only bins 40 and <i>N</i>−40</td><td class="ok">Pass</td></tr>
+      <tr><td>4</td><td class="l">Bessel function</td><td class="l"><i>J</i><sub>0</sub>(2.4048), <i>J</i><sub>1</sub>(1), <i>J</i><sub>2</sub>(5)</td><td class="l">0, 0.44005, 0.04657</td><td class="ok">Pass</td></tr>
+      <tr><td>5</td><td class="l">AM spectrum</td><td class="l">μ = 0.5</td><td class="l">carrier 1, sidebands 0.25</td><td class="ok">Pass</td></tr>
+      <tr><td>6</td><td class="l">FM spectrum</td><td class="l">β = 2</td><td class="l">lines = |<i>J<sub>n</sub></i>(2)| ± 10<sup>−3</sup></td><td class="ok">Pass</td></tr>
+      <tr><td>7</td><td class="l">SSB keeps one sideband</td><td class="l">USB, LSB</td><td class="l">other sideband 0</td><td class="ok">Pass</td></tr>
+      <tr><td>8</td><td class="l">FM 99% band vs Carson</td><td class="l">β = 1, 2, 5</td><td class="l">2(β+1)<i>f<sub>m</sub></i> ± 25 Hz</td><td class="ok">Pass</td></tr>
+      <tr><td>9</td><td class="l">Every receiver, no noise</td><td class="l">all 7 schemes</td><td class="l">output quality &gt; 40 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>10</td><td class="l">Over-modulation detected</td><td class="l">AM μ = 1.25</td><td class="l">quality &lt; 20 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>11</td><td class="l">AM noise</td><td class="l">μ = 0.5, 1; γ = 30 dB</td><td class="l">η γ ± 1 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>12</td><td class="l">FM and PM noise</td><td class="l">β = 2, 5; <i>k<sub>p</sub></i> = 2</td><td class="l">eq. (4.5) ± 1 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>13</td><td class="l">Pre-emphasis gain</td><td class="l">FM β = 5</td><td class="l">eq. (4.7) ± 0.5 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>14</td><td class="l">Carrier phase error</td><td class="l">DSB 60°, SSB 30°</td><td class="l">eq. (4.6) ± 0.5 dB</td><td class="ok">Pass</td></tr>
+      <tr><td>15</td><td class="l">FM threshold</td><td class="l">β = 5, γ = 5 dB</td><td class="l">≥ 5 dB below theory</td><td class="ok">Pass</td></tr>
+      <tr><td>16</td><td class="l">Carrier frequency error</td><td class="l">SSB, Δ<i>f</i> = 50 Hz</td><td class="l">USB 950 Hz, LSB 1050 Hz</td><td class="ok">Pass</td></tr>
+      <tr><td>17</td><td class="l">Repeatable</td><td class="l">same seed twice</td><td class="l">identical result</td><td class="ok">Pass</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="s7-3"><span class="n">7.3</span>Qualitative Results</h2>
+  <p>The screenshots below are from the final app. Each shows the four number cards, the plot and the explanation
+  panel.</p>
+  <figure><img class="shot" src="../img/am-wave.png"><figcaption><b>Figure 7.4:</b> AM, μ = 0.6, γ = 25 dB. The carrier (orange) follows the envelope 1 + μ<i>m</i>(<i>t</i>) (dashed). Grey is the noisy received signal. Measured 16.7 dB, theory 16.8 dB.</figcaption></figure>
+  <figure><img class="shot" src="../img/am-over.png"><figcaption><b>Figure 7.5:</b> Over-modulated AM, μ = 1.25, no noise. The envelope detector clips the troughs, so the recovered tone (green) is distorted even with no noise.</figcaption></figure>
+  <figure><img class="shot" src="../img/ssb-spec.png"><figcaption><b>Figure 7.6:</b> SSB (upper) with a two-tone message: only the two lines above the carrier remain, and there is no carrier line. The bandwidth is half that of DSB-SC.</figcaption></figure>
+  <figure><img class="shot" src="../img/fm-spec.png"><figcaption><b>Figure 7.7:</b> FM, β = 2. Lines at <i>f<sub>c</sub></i> ± <i>nf<sub>m</sub></i> with Bessel heights. The 99% band (6.025 kHz) matches Carson's rule.</figcaption></figure>
+  <figure><img class="shot" src="../img/pm-spec.png"><figcaption><b>Figure 7.8:</b> PM, <i>k<sub>p</sub></i> = 2. For a tone the spectrum is identical to FM with β = 2.</figcaption></figure>
+  <figure><img class="shot" src="../img/dsb-phase.png"><figcaption><b>Figure 7.9:</b> DSB-SC with a 60° receiver phase error (γ = 30 dB). The output is the right shape but shrinks by cos 60°. Measured 23.7 dB, theory 24.0 dB.</figcaption></figure>
+  <figure><img class="shot" src="../img/ssb-freq.png"><figcaption><b>Figure 7.10:</b> SSB with the receiver carrier 50 Hz too high. The output (green) is a 950 Hz tone that slowly drifts away from the 1 kHz message.</figcaption></figure>
+  <figure><img class="shot" src="../img/fm-pre-snr.png"><figcaption><b>Figure 7.11:</b> Noise test tab, FM β = 5 with pre-emphasis. The measured points (average of 3 runs) follow theory down to about 15 dB, then collapse (threshold).</figcaption></figure>
+
+  <h2 id="s7-4"><span class="n">7.4</span>Discussion</h2>
+  <p><b>Agreement with theory.</b> In every regime where the textbook formulas apply, the measured SNRs agree with
+  theory to within 0.6 dB, and usually within 0.2 dB (Tables 7.3–7.8). This confirms the receivers, the noise
+  scaling and the SNR measurement. Two small, consistent gaps have clear causes:</p>
+  <ul>
+    <li><b>VSB measures 0.6 dB low.</b> The simple formula SNR = γ ignores the vestige. The VSB receiver lets in a
+      5.2 kHz band instead of 4 kHz. After detection, the noise in the vestige folds onto the low message
+      frequencies, adding a little extra noise.</li>
+    <li><b>FM β = 2 and AM μ = 1 measure 0.3–0.4 dB high.</b> This is about two standard errors of the 8-run
+      average (±0.18 dB). The formulas are also large-carrier approximations that drop signal × noise cross terms,
+      so a few tenths of a dB is within what they promise.</li>
+  </ul>
+  <p><b>Modulation index.</b> Raising μ in AM moves power from the useless carrier into the sidebands. Efficiency rises
+  from 3% to 33% and SNR from 14.8 to 25.2 dB. Above μ = 1 this stops working: the envelope crosses zero, the
+  envelope detector clips, and the noise-free quality drops from 67.6 dB to 16.9 dB (Table 7.3, Figure 7.5). The
+  rule “keep μ ≤ 1” is therefore about distortion, not noise. In FM, each doubling of β adds about 6 dB of SNR
+  (13.7 → 19.7 → 25.7 dB) but also widens the band, following Carson's rule (Table 7.5). This is the classic
+  bandwidth-for-SNR trade.</p>
+  <p><b>Threshold.</b> Above threshold, wideband FM (β = 5) beats AM by 8.5 dB at the same received power. Below about
+  15 dB of channel SNR, FM drops away from theory. By 10 dB it is no better than AM, and below that it is worse
+  (Figure 7.1, Table 7.9). The AM envelope detector also has a threshold, but it is much milder: 2 dB below theory at
+  γ = 5 dB. This is why FM broadcasting needs a strong signal, and why
+  weak-signal links prefer narrowband or coherent schemes.</p>
+  <p><b>Synchronisation.</b> The phase-error results (Table 7.7, Figure 7.3) show something easy to miss on paper.
+  DSB-SC is tolerant of phase error, losing only 1.2 dB at 30°. SSB is extremely sensitive, losing 25 dB at the same
+  error, because the quadrature term <i>m̂</i> sin φ turns into distortion. A frequency error of just 25–50 Hz ruins
+  both (Figure 7.10). This explains why SSB voice radios need a fine-tuning “clarifier” control, and why carrier
+  recovery is a major topic in receiver design. AM's envelope detector avoids the problem entirely.</p>
+  <p><b>Pre-emphasis</b> gives a free 3.6 dB at the same bandwidth and peak deviation (Table 7.6, Figure 7.2). This
+  is why every FM broadcast system uses it.</p>
+</section>
+
+<!-- ======================= 8 CONCLUSIONS ======================= -->
+<section class="chapter" id="ch8">
+  <div class="cn">Chapter 8</div>
+  <h1>Conclusions</h1>
+
+  <h2 id="s8-1"><span class="n">8.1</span>Summary of Work</h2>
+  <p>The project delivered a working web app, AM/FM Signal Lab, that simulates seven analog modulation schemes end to
+  end and shows the waveform, spectrum, recovered message and output SNR, with theory alongside every
+  measurement. The signal processing (FFT, frequency-domain filters, Hilbert transform, analytic-signal
+  discriminator, coherent detection with carrier errors, pre-/de-emphasis, least-squares SNR measurement) was
+  written from scratch. Measured results match textbook theory to within 0.6 dB where the theory applies. The FM
+  threshold and AM over-modulation are reproduced and explained. The work also produced a derived and verified
+  formula for SSB with a carrier phase error. Seventeen automated tests protect these results. The app runs in any
+  browser and needs no installation.</p>
+
+  <h2 id="s8-2"><span class="n">8.2</span>Limitations</h2>
+  <ul>
+    <li>Filters are ideal (brick-wall, zero-phase) and signals are periodic over a 40 ms block. Real filters have
+      transition bands, delay and start-up transients.</li>
+    <li>The channel is AWGN only: no fading, multipath, interference or non-linear amplifiers.</li>
+    <li>Coherent receivers use a perfect local carrier, or one with a fixed error that the user sets. There is no
+      carrier-recovery loop, so the app shows the problem of synchronisation but not its solution.</li>
+    <li>Messages are synthetic (tone, two-tone, triangle). Speech cannot yet be loaded.</li>
+    <li>The VSB theory value ignores the vestige noise, so it reads about 0.6 dB optimistic.</li>
+  </ul>
+  <div class="tbl">
+  <div class="tcap"><b>Table 8.1:</b> Mid-term plan against what was delivered.</div>
+  <table class="bt wide">
+    <thead><tr><th class="l">Planned at mid-term</th><th style="white-space:nowrap">Status</th><th class="l">Note</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Audio playback</td><td>Done</td><td class="l">Message and output, 3 s loop</td></tr>
+      <tr><td class="l">Coherent detector with carrier phase / frequency error</td><td>Done</td><td class="l">Theory derived and verified</td></tr>
+      <tr><td class="l">Pre-/de-emphasis, PM</td><td>Done</td><td class="l">75 µs, gain matches eq. (4.7)</td></tr>
+      <tr><td class="l">Averaged SNR curve, CSV export</td><td>Done</td><td class="l">CSV copies to the clipboard</td></tr>
+      <tr><td class="l">Automated tests</td><td>Done</td><td class="l">17 tests</td></tr>
+      <tr><td class="l">PLL demodulator</td><td style="white-space:nowrap">Not done</td><td class="l">Moved to future work</td></tr>
+      <tr><td class="l">Speech WAV input</td><td style="white-space:nowrap">Not done</td><td class="l">Moved to future work</td></tr>
+      <tr><td class="l">Installable offline app (PWA), PNG export</td><td style="white-space:nowrap">Not done</td><td class="l">Moved to future work; the saved HTML file already works offline</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="s8-3"><span class="n">8.3</span>Future Work</h2>
+  <ul>
+    <li><b>Carrier recovery:</b> a phase-locked loop for FM (which also lowers the threshold) and a Costas loop for
+      DSB-SC, so the user can watch a receiver lock onto a carrier with an initial error.</li>
+    <li><b>Real audio:</b> load a speech WAV file or use the microphone, and hear the difference between schemes.</li>
+    <li><b>Real signals:</b> import IQ recordings from a low-cost RTL-SDR receiver and demodulate real AM/FM
+      broadcasts with the same engine.</li>
+    <li><b>Channels:</b> fading, multipath and adjacent-channel interference.</li>
+    <li><b>Digital modulation:</b> extend to ASK, PSK and QAM, with constellations and bit-error rate.</li>
+    <li><b>Packaging:</b> an installable Android/iOS app and PNG export of plots.</li>
+  </ul>
+</section>
+
+<!-- ======================= 9 CONTRIBUTION ======================= -->
+<section class="chapter" id="ch9">
+  <div class="cn">Chapter 9</div>
+  <h1>Individual Contribution</h1>
+  <p>This is an individual project; all work was carried out by the author.</p>
+  <p>This covers the choice of methods, the signal-processing engine (<code>dsp.js</code>), the user interface, the
+  automated tests, the result scripts, the derivation of the SSB phase-error result, the mid-term report, this final
+  report, the presentation and the demonstration video.</p>
+</section>
+
+<!-- ======================= 10 ANNEXURE ======================= -->
+<section class="chapter" id="ch10">
+  <div class="cn">Chapter 10</div>
+  <h1>Annexure</h1>
+
+  <h2 id="s10-1"><span class="n">10.1</span>Demonstration Video</h2>
+  <p>Google Drive link (access: anyone with the link):<br>{{VIDEO_LINK}}</p>
+  <p>The video walks through every scheme, the modulation-index sliders, the spectrum and Bessel lines, the noise
+  test and FM threshold, carrier phase and frequency errors, pre-emphasis and audio playback.</p>
+
+  <h2 id="s10-2"><span class="n">10.2</span>Source Code</h2>
+  <p>Google Drive link to the ZIP file (access: anyone with the link):<br>{{CODE_LINK}}</p>
+  <p>Contents of the ZIP:</p>
+  <ul>
+    <li><code>dsp.js</code>: the signal-processing engine; <code>v2/</code>: the app (<code>index.html</code> is the
+      ready-to-run single file; <code>page.html</code>, <code>ui.js</code>, <code>build.py</code> are its sources).</li>
+    <li><code>tools/test.js</code> (tests), <code>tools/results.js</code> and <code>tools/results.json</code> (result
+      tables), <code>tools/figures.js</code> (charts), <code>tools/chrome.js</code> (screenshots and PDF printing).</li>
+    <li><code>README.md</code>: how to run everything. <code>DEPENDENCIES.md</code>: the dependency list (a browser;
+      Node.js 18 or later for tests; Python 3 only to rebuild). No packages are installed.</li>
+    <li><code>sample-data/</code>: the SNR-curve CSV files and the result tables used in Chapter 7.</li>
+  </ul>
+  <p>To run: open <code>v2/index.html</code> in any browser. To test: <code>node --test tools/test.js</code>. To
+  regenerate the result tables: <code>node tools/results.js</code>.</p>
+
+  <h2 id="s10-3"><span class="n">10.3</span>Live Deployment</h2>
+  <p>The app is hosted at:<br>{{LIVE_LINK}}</p>
+  <p>It opens in any desktop or phone browser and needs no sign-in or installation.</p>
+</section>
+
+<!-- ======================= REFERENCES ======================= -->
+<section class="chapter unnum" id="refs">
+  <h1>References</h1>
+  <ol style="padding-left: 2.2em">
+    <li>A. V. Oppenheim and R. W. Schafer, <i>Discrete-Time Signal Processing</i>, 3rd ed. Upper Saddle River, NJ: Pearson, 2010.</li>
+    <li>J. G. Proakis and D. G. Manolakis, <i>Digital Signal Processing: Principles, Algorithms, and Applications</i>, 4th ed. Upper Saddle River, NJ: Pearson, 2007.</li>
+    <li>S. Haykin and M. Moher, <i>Communication Systems</i>, 5th ed. Hoboken, NJ: Wiley, 2009. (Noise in AM and FM, threshold effect, pre-emphasis.)</li>
+    <li>B. P. Lathi and Z. Ding, <i>Modern Digital and Analog Communication Systems</i>, 4th ed. New York: Oxford University Press, 2009. (SSB, VSB, synchronous demodulation, carrier errors.)</li>
+    <li>J. G. Proakis and M. Salehi, <i>Communication Systems Engineering</i>, 2nd ed. Upper Saddle River, NJ: Prentice Hall, 2002.</li>
+    <li>J. R. Carson, “Notes on the theory of modulation,” <i>Proceedings of the IRE</i>, vol. 10, no. 1, pp. 57–64, 1922.</li>
+    <li>J. W. Cooley and J. W. Tukey, “An algorithm for the machine calculation of complex Fourier series,” <i>Mathematics of Computation</i>, vol. 19, no. 90, pp. 297–301, 1965.</li>
+    <li>Mozilla Developer Network, “Web Audio API,” MDN Web Docs. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API</li>
+  </ol>
+</section>
+
+</body>
+</html>

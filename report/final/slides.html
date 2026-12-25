@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SP22 Presentation — AM/FM Signal Lab</title>
+<style>
+  @page { size: 960px 540px; margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --navy: #1b2a4a; --blue: #2563eb; --ink: #1e293b; --muted: #64748b; --panel: #f1f5f9; --line: #e2e8f0; --green: #16a34a; --red: #ea580c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); }
+  .slide { width: 960px; height: 540px; position: relative; overflow: hidden; break-after: page; background: #fff; padding: 30px 48px 26px; }
+  .slide:last-child { break-after: auto; }
+  .dark { background: var(--navy); color: #fff; border-top: 3px solid var(--blue); }
+  h2 { font-size: 24px; margin: 0 0 18px; color: var(--navy); font-weight: 700; display: inline-block; position: relative; padding: 0 2px 6px; }
+  h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 2.5px; background: var(--blue); }
+  .dark h2 { color: #fff; }
+  .num { position: absolute; right: 22px; bottom: 14px; font-size: 11px; color: var(--muted); }
+  .dark .num { color: #94a3b8; }
+  .small { font-size: 12px; color: var(--muted); }
+  code, pre { font-family: Menlo, "Courier New", monospace; }
+
+  /* title */
+  .title { padding: 72px 64px; }
+  .title .kicker { color: #60a5fa; font-size: 13px; letter-spacing: 1.2px; }
+  .title h1 { font-size: 40px; margin: 18px 0 12px; }
+  .title .one { font-size: 16px; font-style: italic; color: #cbd5e1; max-width: 720px; line-height: 1.45; }
+  .title .bar { width: 120px; height: 2.5px; background: var(--blue); margin: 26px 0 22px; }
+  .title .meta { font-size: 14px; line-height: 1.9; color: #e2e8f0; }
+  .title .meta b { color: #fff; }
+  .title .foot { position: absolute; left: 64px; bottom: 30px; font-size: 11px; color: #94a3b8; }
+
+  /* problem */
+  .qbox { background: var(--panel); border-radius: 8px; padding: 14px 20px; margin-bottom: 14px; }
+  .qbox h4 { margin: 0 0 6px; font-size: 14px; }
+  .qbox p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; }
+  .qbox p:last-child { margin-bottom: 0; }
+  .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .spec { background: var(--navy); color: #fff; border-radius: 6px; padding: 14px 10px; text-align: center; }
+  .spec b { display: block; font-size: 22px; margin-bottom: 6px; }
+  .spec span { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; display: block; }
+  .label { font-weight: 700; font-size: 13px; margin: 2px 0 8px; }
+
+  /* goals */
+  .goal { display: flex; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px solid #f1f5f9; }
+  .goal .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .goal .t { flex: 1; font-size: 14px; line-height: 1.35; }
+  .goal .t span { color: var(--muted); }
+  .badge { flex: none; border: 1.5px solid var(--green); color: var(--green); border-radius: 4px; font-size: 11px; font-weight: 700; padding: 4px 14px; background: #f0fdf4; }
+
+  /* method */
+  .diagram { background: var(--panel); border: 1px dashed #cbd5e1; border-radius: 8px; padding: 18px 14px 12px; }
+  .chain { display: flex; align-items: center; justify-content: space-between; }
+  .blk { background: var(--blue); color: #fff; border-radius: 5px; padding: 9px 6px; width: 112px; text-align: center; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+  .blk small { display: block; font-weight: 400; font-size: 10.5px; color: #dbeafe; margin-top: 3px; }
+  .blk.opt { background: #fff; color: var(--blue); border: 1.5px dashed var(--blue); }
+  .blk.opt small { color: var(--muted); }
+  .arr { flex: 1; height: 2px; background: #94a3b8; margin: 0 4px; position: relative; min-width: 10px; }
+  .arr::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 7px solid #94a3b8; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  .diagram .note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+  .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; margin-top: 6px; }
+  .concepts div { font-size: 13px; line-height: 1.35; padding-left: 14px; position: relative; }
+  .concepts div::before { content: "•"; position: absolute; left: 0; color: var(--blue); }
+
+  /* implementation */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .card { background: var(--panel); border-radius: 6px; padding: 12px 10px; text-align: center; }
+  .card b { display: block; color: var(--blue); font-size: 14px; margin-bottom: 6px; }
+  .card span { font-size: 12px; line-height: 1.4; display: block; }
+  pre.code { background: var(--navy); color: #e2e8f0; border-radius: 6px; padding: 12px 16px; font-size: 11.2px; line-height: 1.5; margin: 0; white-space: pre; }
+  pre.code .c { color: #7dd3fc; }
+
+  /* results */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .shots figure { margin: 0; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .shots img { width: 100%; display: block; }
+  .shots figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: center; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+  table.t th, table.t td { border: 1px solid #cbd5e1; padding: 3.5px 8px; text-align: left; }
+  table.t th { background: var(--panel); }
+  table.t td.pass { color: var(--green); font-weight: 700; }
+
+  /* demo */
+  .demo { margin: 4px auto 0; width: 620px; height: 300px; background: var(--panel); border: 1px dashed #cbd5e1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .play { width: 84px; height: 84px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; margin-bottom: 14px; }
+  .demo .url { font-size: 13px; color: var(--ink); margin-bottom: 12px; }
+  .demo ol { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--ink); }
+  .tip { text-align: center; color: var(--blue); font-size: 11.5px; font-style: italic; margin-top: 14px; }
+
+  /* challenges */
+  .pairrow { display: flex; align-items: center; gap: 14px; margin-bottom: 11px; }
+  .pb, .sol { flex: 1; border-radius: 6px; padding: 11px 14px; font-size: 12.5px; line-height: 1.4; min-height: 64px; display: flex; align-items: center; }
+  .pb { background: #fff4ed; }
+  .sol { background: #f0fdf4; }
+  .pb b { color: var(--red); margin-right: 4px; white-space: nowrap; }
+  .sol b { color: var(--green); margin-right: 4px; white-space: nowrap; }
+  .gt { color: var(--green); font-weight: 700; font-size: 20px; }
+
+  /* conclusions */
+  .cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px 44px; }
+  .cols h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .cols ul { margin: 0 0 14px; padding-left: 16px; }
+  .cols li { font-size: 12.4px; line-height: 1.45; color: #e2e8f0; margin-bottom: 2px; }
+  .h-blue { color: #60a5fa; } .h-orange { color: #fb923c; } .h-red { color: #f87171; } .h-teal { color: #2dd4bf; }
+
+  /* refs */
+  .refs p { font-size: 13.5px; margin: 0 0 11px; line-height: 1.45; padding-left: 28px; text-indent: -28px; }
+
+  /* thanks */
+  .thanks { text-align: center; padding-top: 150px; }
+  .thanks h1 { font-size: 42px; margin: 0 0 10px; }
+  .thanks .q { color: #60a5fa; font-size: 16px; }
+  .thanks .bar { width: 120px; height: 2.5px; background: var(--blue); margin: 22px auto; }
+  .thanks .who { font-size: 15px; } .thanks .who2 { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+  .thanks .foot { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 11px; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide dark title">
+  <div class="kicker">Signal Processing Project (EE4999)</div>
+  <h1>AM/FM Signal Lab</h1>
+  <div class="one">A web app that simulates AM and FM: vary the modulation index and see the waveform, the spectrum and the SNR, each checked against theory.</div>
+  <div class="bar"></div>
+  <div class="meta">
+    Project Code: <b>SP22</b><br>
+    Student: <b>Harsh Agarwal</b> &nbsp;|&nbsp; <b>23f3000123</b><br>
+    Term: <b>T3 2026</b>
+  </div>
+  <div class="foot">IIT Madras BS Degree Programme</div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <h2>Problem Statement</h2>
+  <div class="qbox">
+    <h4>What problem are you solving?</h4>
+    <p>AM and FM are taught as formulas: an SNR expression for each scheme, Carson's rule, Bessel functions. It is hard to <b>see</b> what the modulation index does to the signal, or to <b>test</b> the formulas. This project builds an app that generates each signal, adds noise, demodulates it, and puts every measurement next to the theory.</p>
+    <h4>Why is this important?</h4>
+    <p>Every radio design is a trade between power, bandwidth and noise. Moving a slider and watching the spectrum and SNR change builds that intuition. It also shows where the textbook formulas stop working: over-modulation, the FM threshold and carrier errors.</p>
+  </div>
+  <div class="label">Key Specifications</div>
+  <div class="specs">
+    <div class="spec"><b>7 schemes</b><span>AM, DSB-SC, SSB upper and lower, VSB, FM, PM</span></div>
+    <div class="spec"><b>409.6 kHz</b><span>sampling rate; 16 384-point FFT (40 ms)</span></div>
+    <div class="spec"><b>25 Hz grid</b><span>frequencies snap to FFT bins: no spectral leakage</span></div>
+    <div class="spec"><b>≤ 0.6 dB</b><span>measured vs theory SNR; 17/17 tests pass</span></div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3. Goals -->
+<section class="slide">
+  <h2>Goals &amp; Objectives</h2>
+  <div class="goal"><div class="dot">1</div><div class="t">Simulate AM variants (AM, DSB-SC, SSB, VSB), FM, and PM <span>as an extra</span></div><div class="badge">Completed</div></div>
+  <div class="goal"><div class="dot">2</div><div class="t">Vary the modulation index μ / β / k<sub>p</sub>, message, carrier, bandwidth and channel SNR</div><div class="badge">Completed</div></div>
+  <div class="goal"><div class="dot">3</div><div class="t">Show waveform, spectrum and recovered message, <span>with 99% bandwidth and Bessel-line check</span></div><div class="badge">Completed</div></div>
+  <div class="goal"><div class="dot">4</div><div class="t">Measure output SNR vs channel SNR against theory, <span>averaged runs, FM threshold visible</span></div><div class="badge">Completed</div></div>
+  <div class="goal"><div class="dot">5</div><div class="t">Model real receiver effects: <span>carrier phase / frequency error, over-modulation, pre-emphasis</span></div><div class="badge">Completed</div></div>
+  <div class="goal"><div class="dot">6</div><div class="t">Run on desktop and phone browsers, play audio, <span>verify the engine with automated tests</span></div><div class="badge">Completed</div></div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4. Methodology -->
+<section class="slide">
+  <h2>Methodology &amp; Block Diagram</h2>
+  <div class="diagram">
+    <div class="chain">
+      <div class="blk">Message<small>tone / two-tone / triangle, LPF to W</small></div><div class="arr"></div>
+      <div class="blk opt">Pre-emphasis<small>FM only, 75 µs</small></div><div class="arr"></div>
+      <div class="blk">Modulator<small>AM · DSB · SSB · VSB · FM · PM</small></div><div class="arr"></div>
+      <div class="blk">+ AWGN<small>noise set by channel SNR γ</small></div><div class="arr"></div>
+      <div class="blk">Receiver<small>band-pass → detector → low-pass W</small></div><div class="arr"></div>
+      <div class="blk">Measure<small>m̂ vs m: SNR; FFT: spectrum, 99% band</small></div>
+    </div>
+    <div class="note">Detector: envelope (AM) · coherent × 2cos((ω<sub>c</sub>+2πΔf)t+φ) (DSB-SC, SSB, VSB) · analytic-signal discriminator (FM; + integrator for PM)</div>
+  </div>
+  <div class="label" style="margin-top:16px">DSP Concepts Used</div>
+  <div class="concepts">
+    <div><b>FFT</b>: radix-2, coherent sampling on a 25 Hz grid</div>
+    <div><b>Hilbert transform</b> and analytic signal: SSB and FM discriminator</div>
+    <div><b>Frequency-domain filtering</b>: low-pass, band-pass, VSB, pre/de-emphasis</div>
+    <div><b>Modulation and mixing</b>: coherent detection with phase / frequency error</div>
+    <div><b>Noise modelling</b>: AWGN, γ = S<sub>i</sub>/(N<sub>0</sub>W), σ² = N<sub>0</sub>F<sub>s</sub>/2</div>
+    <div><b>SNR estimation</b>: least-squares gain fit; Bessel functions for FM lines</div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5. Implementation -->
+<section class="slide">
+  <h2>Implementation Details</h2>
+  <div class="cards">
+    <div class="card"><b>Language</b><span>JavaScript, HTML, CSS</span></div>
+    <div class="card"><b>Libraries</b><span>None: FFT, filters, Hilbert, Bessel written from scratch; Web Audio API</span></div>
+    <div class="card"><b>Platform</b><span>Web app: desktop, Android and iOS browsers</span></div>
+    <div class="card"><b>Tools</b><span>Node.js test runner, Git, Chrome</span></div>
+  </div>
+  <div class="label">Key Code Snippet: the receivers (dsp.js)</div>
+<pre class="code"><span class="c">// Coherent detector: local carrier with phase error φ and frequency error Δf</span>
+const phi = p.phaseErr * Math.PI / 180, wl = wc + TWO_PI * p.freqErr;
+v = lowpass(y.map((x, n) => 2 * x * Math.cos(wl * n / FS + phi)), W);
+
+<span class="c">// FM discriminator: analytic signal → baseband → phase of z[n+1]·z*[n−1]</span>
+const z = analytic(y);                         <span class="c">// keep positive frequencies only</span>
+for (let n = 0; n &lt; N; n++) {                  <span class="c">// shift down by the carrier</span>
+  const c = Math.cos(wc * n / FS), s = Math.sin(wc * n / FS);
+  br[n] = z.re[n] * c + z.im[n] * s;  bi[n] = z.im[n] * c - z.re[n] * s;
+}
+for (let n = 0; n &lt; N; n++) {                  <span class="c">// central difference: no phase unwrapping</span>
+  const a = (n + 1) % N, b = (n - 1 + N) % N;
+  fi[n] = Math.atan2(bi[a]*br[b] - br[a]*bi[b], br[a]*br[b] + bi[a]*bi[b]) * FS / (2*TWO_PI);
+}</pre>
+  <div class="num">5</div>
+</section>
+
+<!-- 6. Results -->
+<section class="slide">
+  <h2>Results &amp; Screenshots</h2>
+  <div class="shots">
+    <figure><img src="../img/plot-fm-spec.png"><figcaption>FM, β = 2: line heights match Bessel J<sub>n</sub>(2) to 4 decimals</figcaption></figure>
+    <figure><img src="../img/plot-fm-snr.png"><figcaption>FM, β = 5: measured SNR follows theory, then the threshold below ~15 dB</figcaption></figure>
+  </div>
+  <div class="label" style="margin:10px 0 2px">Test Results <span class="small" style="font-weight:400">(γ = channel SNR; 8-run averages; 17/17 automated tests pass)</span></div>
+  <table class="t">
+    <tr><th>Test Case</th><th>Input</th><th>Expected Output</th><th>Actual Output</th><th>Status</th></tr>
+    <tr><td>AM output SNR</td><td>μ = 1, γ = 30 dB</td><td>25.2 dB</td><td>25.5 dB</td><td class="pass">PASS</td></tr>
+    <tr><td>FM output SNR</td><td>β = 5, γ = 30 dB</td><td>33.7 dB</td><td>33.7 dB</td><td class="pass">PASS</td></tr>
+    <tr><td>FM spectral line</td><td>β = 2, line J<sub>1</sub></td><td>0.5767</td><td>0.5767</td><td class="pass">PASS</td></tr>
+    <tr><td>SSB carrier phase error</td><td>φ = 30°, γ = 30 dB</td><td>4.8 dB</td><td>4.8 dB</td><td class="pass">PASS</td></tr>
+    <tr><td>FM pre-emphasis gain</td><td>β = 5, τ = 75 µs</td><td>3.6 dB</td><td>3.5 dB</td><td class="pass">PASS</td></tr>
+  </table>
+  <div class="num">6</div>
+</section>
+
+<!-- 7. Demo -->
+<section class="slide">
+  <h2>Live Demo</h2>
+  <div class="demo">
+    <div class="play">PLAY</div>
+    <div class="url">Live app: {{LIVE_LINK}}</div>
+    <ol>
+      <li>AM: raise μ from 0.5 to 1.25 and watch the envelope, efficiency and over-modulation</li>
+      <li>FM: change β, see the Bessel lines and Carson band; Noise test shows the threshold</li>
+      <li>SSB vs DSB-SC: add a carrier phase error; then a 50 Hz frequency error, and listen</li>
+    </ol>
+  </div>
+  <div class="tip">Backup: recorded demo video (Drive link in the report annexure)</div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8. Challenges -->
+<section class="slide">
+  <h2>Challenges &amp; Solutions</h2>
+  <div class="pairrow"><div class="pb"><span><b>Problem 1:</b> Off-grid tones leak across FFT bins: a 1010 Hz tone reads 25% low, so Bessel checks fail.</span></div><div class="gt">&gt;</div><div class="sol"><span><b>Solution:</b> Snap every frequency to the 25 Hz bin grid (coherent sampling). Lines now match theory to 4 decimals.</span></div></div>
+  <div class="pairrow"><div class="pb"><span><b>Problem 2:</b> Each receiver scales the message differently (m/π, Hz), so SNRs were not comparable.</span></div><div class="gt">&gt;</div><div class="sol"><span><b>Solution:</b> Least-squares gain fit: g = ⟨m̂,m⟩/⟨m,m⟩; SNR = ‖gm‖² / ‖m̂ − gm‖². One rule for all schemes.</span></div></div>
+  <div class="pairrow"><div class="pb"><span><b>Problem 3:</b> FM phase unwrapping is fragile at low SNR: one noise jump leaves a 2π step.</span></div><div class="gt">&gt;</div><div class="sol"><span><b>Solution:</b> Read frequency from the phase of z[n+1]·z*[n−1]. No unwrapping, so the threshold seen is the real one.</span></div></div>
+  <div class="pairrow"><div class="pb"><span><b>Problem 4:</b> Over-modulated AM and weak FM measured 10–15 dB below theory. Bug or physics?</span></div><div class="gt">&gt;</div><div class="sol"><span><b>Solution:</b> A second, noise-free receiver run (distortion floor) separates distortion from noise. Both are real effects.</span></div></div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9. Conclusions -->
+<section class="slide dark">
+  <h2>Conclusions &amp; Future Work</h2>
+  <div class="cols">
+    <div>
+      <h4 class="h-blue">What We Achieved</h4>
+      <ul>
+        <li>7 analog schemes simulated end to end, with live waveform, spectrum and SNR</li>
+        <li>Measured SNR within 0.6 dB of theory; FM Bessel lines exact to 4 decimals</li>
+        <li>FM threshold, over-modulation, carrier errors and pre-emphasis reproduced</li>
+        <li>All 6 objectives completed; 17 automated tests; runs in any browser</li>
+      </ul>
+      <h4 class="h-teal">Key Learnings</h4>
+      <ul>
+        <li>Coherent sampling makes an FFT trustworthy enough to check theory</li>
+        <li>SSB is far more sensitive to carrier phase than DSB-SC: SNR = cos²φ / (sin²φ + 1/γ)</li>
+        <li>FM trades bandwidth for SNR only above the threshold</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="h-orange">Future Enhancements</h4>
+      <ul>
+        <li>PLL / Costas-loop carrier recovery</li>
+        <li>Speech file and microphone input</li>
+        <li>Demodulate real RTL-SDR recordings; digital modulation (PSK, QAM)</li>
+      </ul>
+      <h4 class="h-red">Limitations</h4>
+      <ul>
+        <li>Ideal filters and a periodic 40 ms block</li>
+        <li>AWGN channel only: no fading or interference</li>
+        <li>Fixed carrier error, no recovery loop; synthetic messages</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10. References -->
+<section class="slide refs">
+  <h2>References</h2>
+  <p>[1] A. V. Oppenheim and R. W. Schafer, <i>Discrete-Time Signal Processing</i>, 3rd ed., Pearson, 2010.</p>
+  <p>[2] J. G. Proakis and D. G. Manolakis, <i>Digital Signal Processing: Principles, Algorithms, and Applications</i>, 4th ed., Pearson, 2007.</p>
+  <p>[3] S. Haykin and M. Moher, <i>Communication Systems</i>, 5th ed., Wiley, 2009.</p>
+  <p>[4] B. P. Lathi and Z. Ding, <i>Modern Digital and Analog Communication Systems</i>, 4th ed., Oxford University Press, 2009.</p>
+  <p>[5] J. R. Carson, “Notes on the theory of modulation,” <i>Proc. IRE</i>, vol. 10, no. 1, pp. 57–64, 1922.</p>
+  <p>[6] J. W. Cooley and J. W. Tukey, “An algorithm for the machine calculation of complex Fourier series,” <i>Math. Comp.</i>, vol. 19, pp. 297–301, 1965.</p>
+  <p>[7] MDN Web Docs, “Web Audio API,” https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API</p>
+  <div class="num">10</div>
+</section>
+
+<!-- 11. Thank you -->
+<section class="slide dark thanks">
+  <h1>Thank You</h1>
+  <div class="q">Questions &amp; Discussion</div>
+  <div class="bar"></div>
+  <div class="who">Harsh Agarwal &nbsp;|&nbsp; 23f3000123</div>
+  <div class="who2">Signal Processing Project (EE4999) &nbsp;|&nbsp; T3 2026 &nbsp;|&nbsp; SP22</div>
+  <div class="foot">IIT Madras BS Degree Programme</div>
+</section>
+
+</body>
+</html>

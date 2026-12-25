@@ -1,0 +1,8 @@
+{
+  "_help": "Fill these in, then run: node tools/chrome.js pdf. Empty values print as a yellow 'to fill' box.",
+  "INSTRUCTOR": "Vishal",
+  "DATE": "27-12-2026",
+  "VIDEO_LINK": "",
+  "CODE_LINK": "",
+  "LIVE_LINK": "https://h-wal.github.io/sp22-am-fm/v2/"
+}

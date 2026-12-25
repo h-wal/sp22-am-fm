@@ -24,7 +24,7 @@
   }
   function writeHash() {
     const h = Object.keys(DEFAULTS).map((k) => `${k}=${state[k]}`).join('&');
-    history.replaceState(null, '', '#' + h);
+    try { history.replaceState(null, '', '#' + h); } catch (e) { /* some embedded viewers block this; harmless */ }
   }
 
   /* ------------------------------------------------------------ */

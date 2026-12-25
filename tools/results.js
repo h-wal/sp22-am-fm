@@ -1,4 +1,4 @@
-// Produces the result tables used in the mid-term report.
+// Produces the result tables used in the reports (mid-term and final).
 // Run: node tools/results.js   (prints JSON to stdout)
 // Each noisy figure is the average of 8 independent noise samples.
 const D = require('../dsp.js');
@@ -38,5 +38,22 @@ out.threshold = [5, 10, 15, 20, 25, 30].map((snr) => {
 out.bessel = one({ scheme: 'fm', beta: 2, noise: false }).lines
   .filter((l) => l.f >= base.fc)
   .map((l) => ({ label: l.label, theory: l.a, measured: l.measured }));
+
+out.preemph = [1, 2, 5].map((beta) => {
+  const p = { scheme: 'fm', beta, snr: 30 };
+  const off = one(p), on = one({ ...p, preemph: true });
+  return { beta, theoryOff: off.snrTheoryDb, measuredOff: avg(p), theoryOn: on.snrTheoryDb, measuredOn: avg({ ...p, preemph: true }) };
+});
+
+out.pm = [0.5, 1, 2, 3].map((beta) => {
+  const p = { scheme: 'pm', beta, snr: 30 };
+  const r = one(p);
+  return { kp: beta, carson: 2 * (r.deltaF + base.fm), bw99: r.bandOccupied, theory: r.snrTheoryDb, measured: avg(p) };
+});
+
+out.sync = [0, 15, 30, 45, 60, 75].map((phaseErr) => {
+  const d = { scheme: 'dsbsc', phaseErr, snr: 30 }, s = { scheme: 'usb', phaseErr, snr: 30 };
+  return { phaseErr, dsbTheory: one(d).snrTheoryDb, dsbMeasured: avg(d), ssbTheory: one(s).snrTheoryDb, ssbMeasured: avg(s) };
+});
 
 console.log(JSON.stringify(out, null, 1));
