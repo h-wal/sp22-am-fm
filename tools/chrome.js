@@ -3,6 +3,7 @@
 //
 //   node tools/chrome.js shots     -> report/img/*.png  (cropped app screenshots)
 //   node tools/chrome.js pdf       -> report/final/*.pdf
+//   node tools/chrome.js page <file|url> <out.png> [w] [h] [light|dark]  -> one viewport screenshot
 //
 // Needs Google Chrome installed at the usual macOS path (or set CHROME=/path/to/chrome).
 const { spawn } = require('child_process');
@@ -64,7 +65,6 @@ const SHOTS = [
   ['ssb-freq', 'scheme=ssb&freqErr=50&tab=out&noise=0', 'main'],
   ['fm-pre-snr', 'scheme=fm&beta=5&preemph=1&tab=snr&snr=25', 'main'],
   ['controls', 'scheme=fm&beta=5&preemph=1&tab=wave&snr=25&open=1', 'controls'],
-  ['full', 'scheme=am&mu=0.6&tab=wave&snr=25', 'page'],
   ['plot-fm-spec', 'scheme=fm&beta=2&tab=spec&noise=0', 'plot'],
   ['plot-fm-snr', 'scheme=fm&beta=5&tab=snr&snr=25', 'plot'],
   ['plot-ssb-phase', 'scheme=ssb&phaseErr=30&tab=out&snr=30', 'plot'],
@@ -85,13 +85,21 @@ async function shots() {
       if (what === 'controls') { a = box(document.querySelector('.panel')); b = a; }
       else if (what === 'page') { a = box(document.querySelector('.wrap')); b = a; }
       else if (what === 'plot') { a = box(document.getElementById('plot')); b = box(document.getElementById('legend')); }
-      else { a = box(document.getElementById('stats')); b = box(document.getElementById('side')); const p = box(document.getElementById('plot').closest('.panel') || document.getElementById('plot')); if (p.bottom > b.bottom) b = p; }
+      else { // plot panel on the left, controls and key numbers on the right
+        const p = box(document.getElementById('plot').closest('.panel')), k = box(document.getElementById('stats')), q = box(document.querySelector('.controls'));
+        a = { left: p.left, top: Math.min(p.top, q.top), right: k.right, bottom: Math.max(p.bottom, k.bottom) }; b = a; }
       return { x: Math.min(a.left, b.left) - 4, y: a.top - 4, w: Math.max(a.right, b.right) - Math.min(a.left, b.left) + 8, h: Math.max(a.bottom, b.bottom) - a.top + 8 };
     })()`);
     const img = await c.send('Page.captureScreenshot', { format: 'png', clip: { x: r.x, y: r.y, width: r.w, height: r.h, scale: 1 }, captureBeyondViewport: true });
     fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(img.data, 'base64'));
     console.log('shot', name, Math.round(r.w), 'x', Math.round(r.h));
   }
+  // The whole app as a browser window shows it (Figure 5.1): a plain viewport capture, no crop.
+  await c.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 940, deviceScaleFactor: 2, mobile: false });
+  await c.open(`${page}?v=full#scheme=am&mu=0.6&tab=wave&snr=25`, 1200);
+  const full = await c.send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(out, 'full.png'), Buffer.from(full.data, 'base64'));
+  console.log('shot full 1440 x 940');
   c.close();
 }
 
@@ -175,6 +183,21 @@ async function pdf() {
   for (const f of fs.readdirSync(dir)) if (f.startsWith('.build-')) fs.unlinkSync(path.join(dir, f));
 }
 
+/* ---------------- one page screenshot (design checks) ---------------- */
+
+async function page(src, out, width = 1440, height = 900, scheme = 'light') {
+  const c = await startChrome();
+  await c.send('Emulation.setDeviceMetricsOverride', { width: +width, height: +height, deviceScaleFactor: 1, mobile: +width < 600 });
+  await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+  const url = /^https?:|^file:/.test(src) ? src : 'file://' + path.resolve(src);
+  await c.open(url, 1500);
+  const img = await c.send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(out, Buffer.from(img.data, 'base64'));
+  console.log('page', out);
+  c.close();
+}
+
 const what = process.argv[2];
-(what === 'shots' ? shots() : what === 'pdf' ? pdf() : Promise.reject(new Error('usage: node tools/chrome.js shots|pdf')))
+(what === 'shots' ? shots() : what === 'pdf' ? pdf() : what === 'page' ? page(...process.argv.slice(3))
+  : Promise.reject(new Error('usage: node tools/chrome.js shots|pdf|page <file|url> <out.png> [width] [height] [light|dark]')))
   .catch((e) => { console.error(e.message); process.exit(1); });

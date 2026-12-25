@@ -70,7 +70,8 @@
   }
 
   /* ---------------- plotting ---------------- */
-  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // Colours and fonts come from CSS variables; reading them at the plot lets the plot area set its own grid colour.
+  const tok = (n) => getComputedStyle($('plot')).getPropertyValue(n).trim();
   const M = { l: 52, r: 14, t: 12, b: 34 };
 
   function ticks(a, b, target) {
@@ -97,7 +98,7 @@
       const a = Math.max(X(b[0]), M.l), z = Math.min(X(b[1]), M.l + pw);
       if (z > a) { c.fillStyle = tok('--band'); c.fillRect(a, M.t, z - a, ph); }
     });
-    c.font = '12px "IBM Plex Sans", -apple-system, sans-serif';
+    c.font = '13px ' + (tok('--font-ui') || 'sans-serif');
     c.strokeStyle = tok('--line'); c.fillStyle = tok('--muted'); c.lineWidth = 1;
     c.textAlign = 'center'; c.textBaseline = 'top';
     ticks(o.x0, o.x1, Math.max(3, Math.floor(pw / 90))).forEach((t) => {

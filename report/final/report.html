@@ -501,15 +501,18 @@ for (let n = 0; n &lt; N; n++) {                // central difference, no unwrap
   this integral has no drift, unlike a running sum.</p>
 
   <h2 id="s5-4"><span class="n">5.4</span>User Interface</h2>
-  <p>The interface (Figure 5.1) has three parts. A control bar holds the scheme buttons, the modulation-index
-  slider and the channel-SNR slider, with a “More settings” section for the message, frequencies, receiver errors
-  and pre-emphasis (Figure 5.2). A row of four number cards shows measured SNR, theoretical SNR, occupied bandwidth,
-  and either power efficiency, carrier power or Carson's bandwidth. The plot card has four tabs (Waveform,
-  Spectrum, Recovered, Noise test), and a side panel explains the current scheme with its formulas. Warnings appear
-  in amber, for example for over-modulation or a carrier frequency error. Every number updates as a slider
-  moves.</p>
+  <p>The interface (Figure 5.1) is laid out like a figure on engineering paper: a white page, a faint graph grid
+  under the plot, and one ink colour per signal (graphite for the transmitted signal, blue for the message, green for
+  the receiver output, red for theory). The plot is the largest element and sits on the left, with four tabs
+  (Waveform, Spectrum, Recovered, Noise test). The column on the right holds the controls, the key numbers and the
+  explanation, so the signal stays in view while a slider moves. The controls are the scheme buttons, the
+  modulation-index slider and the channel-SNR slider, with a “More settings” section for the message, frequencies,
+  receiver errors and pre-emphasis (Figure 5.2). Four key numbers show measured SNR, theoretical SNR, occupied
+  bandwidth, and either power efficiency, carrier power or Carson's bandwidth. The explanation gives the current
+  scheme's formulas. The hint under the slider says when AM is over-modulated, and other warnings, such as a
+  carrier frequency error, appear in a yellow box. Every number updates as a slider moves.</p>
   <figure><img class="shot" src="../img/full.png" style="width:92%"><figcaption><b>Figure 5.1:</b> The app on a desktop browser (AM, μ = 0.6, 25 dB channel SNR, Waveform tab).</figcaption></figure>
-  <figure><img class="shot" src="../img/controls.png"><figcaption><b>Figure 5.2:</b> “More settings” opened: message type and frequency, carrier, bandwidth, SSB sideband, receiver carrier phase and frequency error, FM pre-emphasis.</figcaption></figure>
+  <figure><img class="shot" src="../img/controls.png" style="width:42%"><figcaption><b>Figure 5.2:</b> “More settings” opened: message type and frequency, carrier, bandwidth, SSB sideband, receiver carrier phase and frequency error, FM pre-emphasis.</figcaption></figure>
   <p>On phones the layout collapses to one column. The app has no server, so all computation happens in the
   user's browser. The engine computes a full update in about 8–12 ms and an averaged SNR sweep in about 240 ms (measured in
   Node.js on the development laptop).
@@ -753,10 +756,9 @@ for (let n = 0; n &lt; N; n++) {                // central difference, no unwrap
   </div>
 
   <h2 id="s7-3"><span class="n">7.3</span>Qualitative Results</h2>
-  <p>The screenshots below are from the final app. Each shows the four number cards, the plot and the explanation
-  panel.</p>
-  <figure><img class="shot" src="../img/am-wave.png"><figcaption><b>Figure 7.4:</b> AM, μ = 0.6, γ = 25 dB. The carrier (orange) follows the envelope 1 + μ<i>m</i>(<i>t</i>) (dashed). Grey is the noisy received signal. Measured 16.7 dB, theory 16.8 dB.</figcaption></figure>
-  <figure><img class="shot" src="../img/am-over.png"><figcaption><b>Figure 7.5:</b> Over-modulated AM, μ = 1.25, no noise. The envelope detector clips the troughs, so the recovered tone (green) is distorted even with no noise.</figcaption></figure>
+  <p>The screenshots below are from the final app. Each shows the plot, the controls and the four key numbers.</p>
+  <figure><img class="shot" src="../img/am-wave.png"><figcaption><b>Figure 7.4:</b> AM, μ = 0.6, γ = 25 dB. The carrier (dark grey) follows the envelope 1 + μ<i>m</i>(<i>t</i>) (dashed). Light grey is the noisy received signal. Measured 16.7 dB, theory 16.8 dB.</figcaption></figure>
+  <figure><img class="shot" src="../img/am-over.png"><figcaption><b>Figure 7.5:</b> Over-modulated AM, μ = 1.25, no noise. The envelope detector clips the troughs, so the recovered tone (green) differs from the message (blue) even with no noise.</figcaption></figure>
   <figure><img class="shot" src="../img/ssb-spec.png"><figcaption><b>Figure 7.6:</b> SSB (upper) with a two-tone message: only the two lines above the carrier remain, and there is no carrier line. The bandwidth is half that of DSB-SC.</figcaption></figure>
   <figure><img class="shot" src="../img/fm-spec.png"><figcaption><b>Figure 7.7:</b> FM, β = 2. Lines at <i>f<sub>c</sub></i> ± <i>nf<sub>m</sub></i> with Bessel heights. The 99% band (6.025 kHz) matches Carson's rule.</figcaption></figure>
   <figure><img class="shot" src="../img/pm-spec.png"><figcaption><b>Figure 7.8:</b> PM, <i>k<sub>p</sub></i> = 2. For a tone the spectrum is identical to FM with β = 2.</figcaption></figure>

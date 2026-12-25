@@ -21,14 +21,14 @@ The app starts on AM, μ = 0.6, noise on at 25 dB, Waveform tab.
 > theory. All the signal processing (FFT, filters, Hilbert transform, demodulators) is written from scratch in
 > JavaScript."
 
-Point top to bottom: "Controls at the top, four key numbers, the plot with four tabs, and an explanation on the right."
+Point at the screen: "The plot is on the left, with four tabs. On the right are the controls, four key numbers and an explanation."
 
 ## 0:25 – 1:20 · AM and the modulation index μ
 
 - **Waveform tab.** "The dashed line is the envelope, 1 + μ·m(t). The envelope detector reads it."
 - **Drag μ slowly from 0.2 to 1.0.** "More power goes into the message. Efficiency rises to 33% and the output
   SNR improves. Measured and theory stay together."
-- **Drag μ to 1.25.** "Over-modulation: the envelope crosses zero. See the amber warning."
+- **Drag μ to 1.25.** "Over-modulation: the envelope crosses zero. The hint under the slider now says so."
 - **Recovered tab.** "The output (green) is clipped compared with the message (blue). This is distortion, not noise."
 - **Click Listen → Recovered output**, then **Stop**. "You can hear the distortion."
 - Set μ back to **0.5**.
@@ -61,7 +61,7 @@ Click **FM**, **Spectrum** tab.
 - **Drag β from 0.2 up to 5.** "Small β gives one pair of sidebands, which is narrowband FM. As β grows, more
   sidebands appear, with Bessel-function heights."
 - At **β ≈ 2.4**: "The carrier line almost vanishes, because J₀(2.4) is zero."
-- Point at the cards: "The measured 99% bandwidth matches Carson's rule, 2(Δf + f_m)."
+- Point at the key numbers: "The measured 99% bandwidth matches Carson's rule, 2(Δf + f_m)."
 - Open **Line-by-line check against theory**: "Every line matches J_n(β) to four decimal places."
 - **Click PM.** "Phase modulation: for a single tone the spectrum is the same as FM."
 
@@ -69,7 +69,7 @@ Click **FM**, **Spectrum** tab.
 
 Click **FM**, set **β = 5**, channel SNR **30 dB**, open **Noise test**.
 
-> "Each dot runs the whole chain with fresh noise, averaged over three runs. The purple line is theory."
+> "Each dot runs the whole chain with fresh noise, averaged over three runs. The red line is theory."
 
 - "Above about 15 dB the dots sit on the line. FM gives a cleaner output than the channel."
 - **Drag channel SNR down to 10 dB.** "Below about 15 dB the dots fall off the line. This is the FM threshold."
